@@ -1,0 +1,96 @@
+import { NavLink, useLocation } from 'react-router'
+import { css } from 'styled-system/css'
+import { GridIcon, HomeIcon, PersonIcon } from '../ui/icons'
+
+const TABS = [
+  { to: '/today', label: 'Today', icon: HomeIcon },
+  { to: '/progress', label: 'Progress', icon: GridIcon },
+  { to: '/profile', label: 'Profile', icon: PersonIcon },
+]
+
+const bar = css({
+  layerStyle: 'glass',
+  position: 'fixed',
+  left: '40px',
+  right: '40px',
+  bottom: '22px',
+  zIndex: 5,
+  display: 'flex',
+  alignItems: 'center',
+  height: '66px',
+  maxWidth: '350px',
+  marginInline: 'auto',
+  paddingInline: '6px',
+  borderRadius: '33px',
+})
+
+const track = css({
+  position: 'absolute',
+  left: '6px',
+  // One of three equal tabs, inside the 6px padding on each side.
+  width: 'calc((100% - 12px) / 3)',
+  height: '52px',
+  transition: 'transform .5s token(easings.smooth)',
+})
+
+const highlight = css({
+  position: 'relative',
+  height: '100%',
+  borderRadius: '26px',
+  overflow: 'hidden',
+  background: 'rgb(255 255 255 / .12)',
+  boxShadow: 'inset 0 1px 0 rgb(255 255 255 / .16)',
+  animation: 'glide .55s ease-out',
+  // A streak of light crosses the glass once per move.
+  _after: {
+    content: '""',
+    position: 'absolute',
+    inset: 0,
+    background: 'linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .28) 50%, transparent 70%)',
+    animation: 'sheen .9s ease-out both',
+  },
+})
+
+const tab = css({
+  position: 'relative',
+  flex: 1,
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: '2px',
+  height: '52px',
+  color: 'muted',
+  fontSize: '10px',
+  fontWeight: 500,
+  lineHeight: 1.2,
+  transition: 'transform .2s token(easings.smooth), color .3s',
+  _active: { transform: 'scale(.95)' },
+  // NavLink sets aria-current="page" on the tab for the page you're on.
+  _currentPage: {
+    color: 'white',
+    fontWeight: 600,
+  },
+})
+
+export function TabBar() {
+  const { pathname } = useLocation()
+  const current = TABS.findIndex((item) => pathname.startsWith(item.to))
+
+  return (
+    <nav className={bar}>
+      {current >= 0 && (
+        <div className={track} style={{ transform: `translateX(${current * 100}%)` }}>
+          {/* A new key replays the glass animation each time the tab changes. */}
+          <div key={current} className={highlight} />
+        </div>
+      )}
+      {TABS.map(({ to, label, icon: Icon }) => (
+        <NavLink key={to} to={to} className={tab}>
+          <Icon />
+          {label}
+        </NavLink>
+      ))}
+    </nav>
+  )
+}
