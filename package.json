@@ -1,0 +1,13 @@
+{
+  "name": "lockedin",
+  "private": true,
+  "workspaces": ["client", "server"],
+  "scripts": {
+    "dev": "bun run --filter '*' dev",
+    "build": "bun run --filter client build",
+    "typecheck": "bun run --filter '*' typecheck",
+    "lint": "bun run --filter client lint",
+    "db:generate": "bun run --filter server db:generate",
+    "db:migrate": "bun run --filter server db:migrate"
+  }
+}
