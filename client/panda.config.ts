@@ -36,6 +36,10 @@ export default defineConfig({
         rim: {
           to: { '--rim-angle': '360deg' },
         },
+        pop: {
+          from: { opacity: '0', transform: 'scale(.4)' },
+          to: { opacity: '1', transform: 'scale(1)' },
+        },
         // The tab highlight swells into brighter glass as it moves, then settles.
         glide: {
           '0%': { transform: 'scale(1)' },

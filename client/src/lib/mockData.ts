@@ -25,4 +25,6 @@ export const TODAY_ENTRIES: Entry[] = [
 ]
 
 export const STREAK_DAYS = 12
-export const TRACKED_HABITS = 6
+
+/** The habits you track, in order. Empty Today shows the first few. */
+export const TRACKED_HABITS: HabitId[] = ['code', 'spanish', 'chess', 'reading', 'gym', 'run']

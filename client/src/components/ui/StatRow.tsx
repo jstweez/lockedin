@@ -31,14 +31,24 @@ const valueStyle = css({
   whiteSpace: 'nowrap',
 })
 
+// Values are grayed out when there's nothing yet, such as on an empty day.
+const dimValue = css({ color: '#6f727a' })
+
+type StatRowProps = {
+  stats: Stat[]
+  /** Grays out every value. */
+  dim?: boolean
+  className?: string
+}
+
 /** A row of numbers side by side, such as Focus, Streak and Habits. */
-export function StatRow({ stats, className }: { stats: Stat[]; className?: string }) {
+export function StatRow({ stats, dim, className }: StatRowProps) {
   return (
     <dl className={`${row} ${className ?? ''}`}>
       {stats.map((stat) => (
         <div key={stat.label} className={item}>
           <dt className={labelStyle}>{stat.label}</dt>
-          <dd className={valueStyle}>
+          <dd className={dim ? `${valueStyle} ${dimValue}` : valueStyle}>
             {stat.icon}
             {stat.value}
           </dd>

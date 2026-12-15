@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { css } from 'styled-system/css'
 import { TopBar } from '../components/layout/TopBar'
+import { EmptyToday } from '../components/today/EmptyToday'
 import { EntryRow } from '../components/ui/EntryRow'
 import { FloatingActionButton } from '../components/ui/FloatingActionButton'
 import { IconButton } from '../components/ui/IconButton'
@@ -20,7 +22,12 @@ const flame = css({ display: 'flex', color: 'notice' })
 
 export function TodayPage() {
   const [today] = useState(() => formatDay(new Date()))
-  const entries = TODAY_ENTRIES
+  // Add ?empty to the address (/today?empty) to see the page with nothing logged.
+  // Only needed while the entries are made up. Remove it in sprint 3.
+  const [searchParams] = useSearchParams()
+  const entries = searchParams.has('empty') ? [] : TODAY_ENTRIES
+  const isEmpty = entries.length === 0
+  const streak = isEmpty ? 0 : STREAK_DAYS
 
   const focusMinutes = entries
     .filter((entry) => HABITS[entry.habit].focus && HABITS[entry.habit].unit.many === 'min')
@@ -33,7 +40,7 @@ export function TodayPage() {
         title="Today"
         subtitle={today}
         action={
-          <IconButton label="To-do and reminders" dot>
+          <IconButton label="To-do and reminders" dot={!isEmpty}>
             <BellIcon />
           </IconButton>
         }
@@ -41,29 +48,35 @@ export function TodayPage() {
 
       <StatRow
         className={`${rise} ${stats}`}
+        dim={isEmpty}
         stats={[
           { label: 'Focus', value: formatMinutes(focusMinutes) },
           {
             label: 'Streak',
-            value: STREAK_DAYS,
-            icon: (
+            value: streak,
+            icon: streak > 0 && (
               <span className={flame}>
                 <FlameIcon />
               </span>
             ),
           },
-          { label: 'Habits', value: `${habitsDone} of ${TRACKED_HABITS}` },
+          { label: 'Habits', value: `${habitsDone} of ${TRACKED_HABITS.length}` },
         ]}
       />
 
-      <SectionHeader className={`${rise} ${heading}`}>Logged today</SectionHeader>
-      <ul className={list}>
-        {entries.map((entry, i) => (
-          <EntryRow key={entry.id} entry={entry} style={{ animationDelay: `${0.12 + i * 0.07}s` }} />
-        ))}
-      </ul>
-
-      <FloatingActionButton>Log</FloatingActionButton>
+      {isEmpty ? (
+        <EmptyToday habits={TRACKED_HABITS} />
+      ) : (
+        <>
+          <SectionHeader className={`${rise} ${heading}`}>Logged today</SectionHeader>
+          <ul className={list}>
+            {entries.map((entry, i) => (
+              <EntryRow key={entry.id} entry={entry} style={{ animationDelay: `${0.12 + i * 0.07}s` }} />
+            ))}
+          </ul>
+          <FloatingActionButton>Log</FloatingActionButton>
+        </>
+      )}
     </main>
   )
 }

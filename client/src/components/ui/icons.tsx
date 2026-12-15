@@ -48,9 +48,9 @@ export function InfoIcon({ size = 20 }: IconProps) {
   )
 }
 
-export function PlusIcon({ size = 20 }: IconProps) {
+export function PlusIcon({ size = 20, strokeWidth = 2.2 }: IconProps & { strokeWidth?: number }) {
   return (
-    <Icon size={size} strokeWidth={2.2}>
+    <Icon size={size} strokeWidth={strokeWidth}>
       <path d="M12 5v14M5 12h14" />
     </Icon>
   )

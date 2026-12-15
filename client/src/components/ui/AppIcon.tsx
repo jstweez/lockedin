@@ -2,12 +2,13 @@ import type { CSSProperties } from 'react'
 import { css } from 'styled-system/css'
 import { HABITS, type HabitId } from '../../lib/habits'
 
-type Size = 30 | 38 | 44 | 56
+type Size = 30 | 38 | 40 | 44 | 56
 
 // Corner radius, label size and outline icon size for each icon size, from the board.
 const SIZES: Record<Size, { radius: number; text: number; svg: number }> = {
   30: { radius: 9, text: 11, svg: 17 },
   38: { radius: 11, text: 14, svg: 21 },
+  40: { radius: 12, text: 15, svg: 22 },
   44: { radius: 13, text: 17, svg: 25 },
   56: { radius: 17, text: 21, svg: 32 },
 }
