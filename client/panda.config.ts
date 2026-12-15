@@ -14,6 +14,7 @@ export default defineConfig({
           base: { value: '#1d1e21' },
           text: { value: '#ececef' },
           muted: { value: '#8d9099' },
+          subtle: { value: '#a3a6ae' },
           accent: { value: '#4a7de6' },
           accentLight: { value: '#6d9bf5' },
           danger: { value: '#ff6b6b' },

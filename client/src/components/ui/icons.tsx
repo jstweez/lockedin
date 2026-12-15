@@ -83,3 +83,12 @@ export function PersonIcon(props: IconProps) {
     </Icon>
   )
 }
+
+/** Filled flame, shown next to a streak. */
+export function FlameIcon({ size = 14 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-3 1.5-4.5 2.5-6 .3 2 1.2 3 2.5 3-1-3 0-6 0-8z" />
+    </svg>
+  )
+}
