@@ -40,9 +40,9 @@ export const HABITS: Record<HabitId, Habit> = {
     glyph: {
       paths: (
         <>
-          <path d="M7 20h10" />
-          <path d="M8.5 17h7c0-2.6-1.2-4-1.2-6.2l1.7-1.2-1.2-3.4C13.3 4.6 10.8 4.2 9 5.6L6.4 8.9l1.6 1.6 2.3-1c.4 1.8-1.8 3.4-1.8 7.5z" />
-          <circle cx="10.6" cy="7.6" r=".6" fill="currentColor" />
+          <path d="M7.5 17h9.5M6.5 20h12" />
+          <path d="M9 17c0-3 2-4.5 2.5-6l-3.1 1.2c-1 .4-1.9-.5-1.4-1.4L9.5 6.5 10 4l1.6 1.3c3.9.2 6.4 3.2 5.9 7.7l-.5 4" />
+          <circle cx="11.3" cy="8" r=".7" fill="currentColor" stroke="none" />
         </>
       ),
     },
@@ -76,9 +76,10 @@ export const HABITS: Record<HabitId, Habit> = {
     glyph: {
       paths: (
         <>
-          <circle cx="14.5" cy="4.5" r="1.8" />
-          <path d="M6 20l3.2-4.5 3 1.8 1.6-4.8 3.2 2.5h2.5" />
-          <path d="M8.5 11.5l3.2-3 3 1.7" />
+          <circle cx="15" cy="4.5" r="1.8" />
+          <path d="M8 11.5l2-2.5 3.2-1 2 3 3 .5" />
+          <path d="M13.2 8 11 13l3 2.5-1 4.5" />
+          <path d="M11 13l-2 3.5H5.5" />
         </>
       ),
     },
@@ -91,8 +92,8 @@ export const HABITS: Record<HabitId, Habit> = {
     glyph: {
       paths: (
         <>
-          <path d="M4 18l5-5 3.5 3L20 8.5" />
-          <path d="M15 8.5h5v5" />
+          <path d="M12 3v18" />
+          <path d="M16.5 7.5c-.7-1.4-2.4-2.3-4.5-2.3-2.6 0-4.3 1.3-4.3 3.2 0 4.5 9 2.5 9 7.1 0 2-1.9 3.3-4.7 3.3-2.3 0-4-1-4.7-2.6" />
         </>
       ),
     },
@@ -102,14 +103,7 @@ export const HABITS: Record<HabitId, Habit> = {
     color: '#8e6cef',
     focus: false,
     unit: { one: 'lb', many: 'lb' },
-    glyph: {
-      paths: (
-        <>
-          <rect x="4" y="4" width="16" height="16" rx="4.5" />
-          <rect x="8.5" y="7.5" width="7" height="4" rx="1.5" />
-        </>
-      ),
-    },
+    glyph: { text: 'lb' },
   },
   meals: {
     name: 'Meals',
@@ -119,8 +113,8 @@ export const HABITS: Record<HabitId, Habit> = {
     glyph: {
       paths: (
         <>
-          <path d="M6 3v5a2.5 2.5 0 0 0 5 0V3M8.5 3v18" />
-          <path d="M17.5 21V3c-2.2.6-3.5 3.3-3.5 7 0 1.4.9 2 3.5 2" />
+          <path d="M5.5 3v5a2.5 2.5 0 0 0 5 0V3M8 3v18" />
+          <path d="M18.5 21V3c-2.5 1.2-3.8 4-3.8 7.5V13h3.8" />
         </>
       ),
     },
@@ -168,8 +162,9 @@ export const HABITS: Record<HabitId, Habit> = {
     glyph: {
       paths: (
         <>
-          <path d="M14 4.5L7.5 11a1.5 1.5 0 0 0 0 2.1l6.5 6.4" />
-          <path d="M10 12h9" />
+          <path d="M8 4c-2 0-2.5 1-2.5 2.5v3c0 1.2-.8 2.5-2 2.5 1.2 0 2 1.3 2 2.5v3C5.5 19 6 20 8 20" />
+          <path d="M16 4c2 0 2.5 1 2.5 2.5v3c0 1.2.8 2.5 2 2.5-1.2 0-2 1.3-2 2.5v3c0 1.5-.5 2.5-2.5 2.5" />
+          <path d="M9.5 12.2l1.8 1.8 3.2-3.6" />
         </>
       ),
     },
