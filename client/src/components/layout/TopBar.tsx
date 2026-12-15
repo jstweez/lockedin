@@ -15,8 +15,8 @@ const bar = css({
   display: 'flex',
   alignItems: 'center',
   gap: '12px',
-  // Leaves room for the phone's status bar.
-  paddingTop: 'max(52px, env(safe-area-inset-top))',
+  // Same space above as on the sides. Stays clear of the notch if the app ever draws under it.
+  paddingTop: 'max(16px, env(safe-area-inset-top))',
   paddingInline: '16px',
   paddingBottom: '16px',
   animation: 'rise .6s token(easings.smooth) both',
