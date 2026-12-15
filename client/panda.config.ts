@@ -74,6 +74,8 @@ export default defineConfig({
   },
 
   globalCss: {
+    // Keeps room for the scrollbar, so pages don't shift sideways when a long one starts scrolling.
+    html: { scrollbarGutter: 'stable' },
     body: {
       background: 'base',
       color: 'text',

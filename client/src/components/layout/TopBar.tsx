@@ -19,10 +19,17 @@ const bar = css({
   paddingTop: 'max(16px, env(safe-area-inset-top))',
   paddingInline: '16px',
   paddingBottom: '16px',
-  animation: 'rise .6s token(easings.smooth) both',
 })
 
-const text = css({ flex: 1, minWidth: 0 })
+// Fixed height, so the bar is the same on every page with or without a subtitle.
+const text = css({
+  flex: 1,
+  minWidth: 0,
+  height: '48px',
+  display: 'flex',
+  flexDirection: 'column',
+  justifyContent: 'center',
+})
 
 const subtitleStyle = css({
   color: 'muted',
@@ -39,6 +46,10 @@ const titleStyle = css({
   lineHeight: 1.1,
   letterSpacing: '-.01em',
   truncate: true,
+  // truncate hides overflow, which cut off the tails of letters like g and y.
+  // The padding gives them room, and the matching negative margin keeps the layout the same.
+  paddingBottom: '6px',
+  marginBottom: '-6px',
 })
 
 /** Menu button, title and one action on a single row, the same on every page. */
