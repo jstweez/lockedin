@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 import { css } from 'styled-system/css'
 import { HABITS, type HabitId } from '../../lib/habits'
 
-type Size = 30 | 38 | 40 | 44 | 56
+type Size = 30 | 38 | 40 | 44 | 50 | 56 | 104
 
 // Corner radius, label size and outline icon size for each icon size, from the board.
 const SIZES: Record<Size, { radius: number; text: number; svg: number }> = {
@@ -10,7 +10,9 @@ const SIZES: Record<Size, { radius: number; text: number; svg: number }> = {
   38: { radius: 11, text: 14, svg: 21 },
   40: { radius: 12, text: 15, svg: 22 },
   44: { radius: 13, text: 17, svg: 25 },
+  50: { radius: 15, text: 19, svg: 28 },
   56: { radius: 17, text: 21, svg: 32 },
+  104: { radius: 31, text: 40, svg: 58 },
 }
 
 const icon = css({
@@ -36,7 +38,7 @@ export function AppIcon({ habit, size = 44 }: { habit: HabitId; size?: Size }) {
   return (
     <span className={icon} style={style} aria-hidden>
       {'text' in glyph ? (
-        <span className={label} style={{ fontSize: s.text }}>
+        <span className={label} style={{ fontSize: glyph.compact ? Math.round(s.svg * 0.64) : s.text }}>
           {glyph.text}
         </span>
       ) : (

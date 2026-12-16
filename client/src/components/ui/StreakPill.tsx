@@ -1,5 +1,6 @@
 import { css, cva } from 'styled-system/css'
 import { FlameIcon } from './icons'
+import { StreakFlame } from './StreakFlame'
 
 const pill = cva({
   base: {
@@ -28,9 +29,13 @@ const flame = css({ display: 'flex', color: 'notice' })
 export function StreakPill({ days, className }: { days: number; className?: string }) {
   return (
     <span className={`${pill({ active: days > 0 })} ${className ?? ''}`}>
-      <span className={flame}>
-        <FlameIcon size={14} />
-      </span>
+      {days > 0 ? (
+        <StreakFlame size={14} />
+      ) : (
+        <span className={flame}>
+          <FlameIcon size={14} />
+        </span>
+      )}
       {days > 0 ? `${days} ${days === 1 ? 'day' : 'days'}` : 'No streak'}
     </span>
   )

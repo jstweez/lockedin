@@ -18,25 +18,36 @@ export type HabitId =
 
 export type Habit = {
   name: string
+  /** A shorter name for tight spots, such as under the icons in the Log sheet. */
+  shortName?: string
   color: string
   /** Counts toward the Focus total on Today. */
   focus: boolean
   /** How an amount is written, such as "45 min" or "3 games". */
   unit: { one: string; many: string }
-  /** A short label, or the lines of an outline icon (drawn on a 24 by 24 grid). */
-  glyph: { text: string } | { paths: ReactNode }
+  /**
+   * A short label, or the lines of an outline icon (drawn on a 24 by 24 grid).
+   * A compact label is sized like the outline icons, for lowercase text such as "lb".
+   */
+  glyph: { text: string; compact?: boolean } | { paths: ReactNode }
+  /**
+   * For habits not counted in minutes: where the Log sheet starts, its +/- step and quick picks.
+   * With a wheel, the amount is picked on a number wheel between min and max instead of + and -.
+   */
+  amount?: { start: number; step: number; quick: number[]; wheel?: { min: number; max: number } }
 }
 
 const MIN = { one: 'min', many: 'min' }
 
 export const HABITS: Record<HabitId, Habit> = {
-  code: { name: 'Programming', color: '#3d7bf0', focus: true, unit: MIN, glyph: { text: '</>' } },
+  code: { name: 'Programming', shortName: 'Code', color: '#3d7bf0', focus: true, unit: MIN, glyph: { text: '</>' } },
   spanish: { name: 'Spanish', color: '#f0663a', focus: true, unit: MIN, glyph: { text: 'Es' } },
   chess: {
     name: 'Chess',
     color: '#4fae5c',
     focus: false,
     unit: { one: 'game', many: 'games' },
+    amount: { start: 3, step: 1, quick: [1, 2, 3, 5, 10] },
     glyph: {
       paths: (
         <>
@@ -52,6 +63,7 @@ export const HABITS: Record<HabitId, Habit> = {
     color: '#e9a23b',
     focus: false,
     unit: { one: 'page', many: 'pages' },
+    amount: { start: 20, step: 5, quick: [5, 10, 20, 30, 50] },
     glyph: {
       paths: (
         <>
@@ -73,6 +85,7 @@ export const HABITS: Record<HabitId, Habit> = {
     color: '#22b3a6',
     focus: false,
     unit: { one: 'mi', many: 'mi' },
+    amount: { start: 3, step: 0.5, quick: [1, 2, 3, 5, 6.2] },
     glyph: {
       paths: (
         <>
@@ -99,17 +112,20 @@ export const HABITS: Record<HabitId, Habit> = {
     },
   },
   weight: {
-    name: 'Weight',
+    name: 'Body weight',
+    shortName: 'Weight',
     color: '#8e6cef',
     focus: false,
     unit: { one: 'lb', many: 'lb' },
-    glyph: { text: 'lb' },
+    glyph: { text: 'lb', compact: true },
+    amount: { start: 162, step: 0.2, quick: [160, 161, 162, 163, 164], wheel: { min: 50, max: 500 } },
   },
   meals: {
     name: 'Meals',
     color: '#f08c2e',
     focus: false,
     unit: { one: 'meal', many: 'meals' },
+    amount: { start: 1, step: 1, quick: [1, 2, 3, 4, 5] },
     glyph: {
       paths: (
         <>
@@ -124,6 +140,7 @@ export const HABITS: Record<HabitId, Habit> = {
     color: '#5b5bd6',
     focus: false,
     unit: { one: 'hr', many: 'hr' },
+    amount: { start: 8, step: 0.5, quick: [6, 7, 7.5, 8, 9] },
     glyph: { paths: <path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z" /> },
   },
   screen: {
@@ -159,6 +176,7 @@ export const HABITS: Record<HabitId, Habit> = {
     color: '#f5a524',
     focus: true,
     unit: { one: 'problem', many: 'problems' },
+    amount: { start: 1, step: 1, quick: [1, 2, 3, 4, 5] },
     glyph: {
       paths: (
         <>
@@ -174,6 +192,7 @@ export const HABITS: Record<HabitId, Habit> = {
     color: '#3b424c',
     focus: false,
     unit: { one: 'commit', many: 'commits' },
+    amount: { start: 1, step: 1, quick: [1, 2, 3, 5, 10] },
     glyph: {
       paths: (
         <>
@@ -185,6 +204,21 @@ export const HABITS: Record<HabitId, Habit> = {
       ),
     },
   },
+}
+
+/** Habits counted in minutes get a time wheel in the Log sheet, the rest get + and - buttons. */
+export function isTimed(habit: Habit): boolean {
+  return habit.unit.many === 'min'
+}
+
+/** The Log sheet's start, step and quick picks for a habit not counted in minutes. */
+export function amountSettings(habit: Habit): NonNullable<Habit['amount']> {
+  return habit.amount ?? { start: 1, step: 1, quick: [1, 2, 3, 5, 10] }
+}
+
+/** Rounds to one decimal place, so steps of 0.2 don't drift to 162.60000000000002. */
+export function roundAmount(amount: number): number {
+  return Math.round(amount * 10) / 10
 }
 
 /** Writes an amount with its unit, such as "45 min" or "1 game". */
