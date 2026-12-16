@@ -64,8 +64,12 @@ const tab = css({
   fontSize: '10px',
   fontWeight: 500,
   lineHeight: 1.2,
-  transition: 'transform .2s token(easings.smooth), color .3s',
-  _active: { transform: 'scale(.95)' },
+  WebkitTapHighlightColor: 'transparent',
+  WebkitTouchCallout: 'none',
+  userSelect: 'none',
+  transition: 'transform .35s token(easings.spring), color .3s',
+  // Only the sliding highlight ever shows; a pressed tab just swells a little.
+  _active: { transform: 'scale(1.08)' },
   // NavLink sets aria-current="page" on the tab for the page you're on.
   _currentPage: {
     color: 'white',

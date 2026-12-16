@@ -19,8 +19,18 @@ const button = css({
   height: '44px',
   borderRadius: '22px',
   cursor: 'pointer',
-  transition: 'transform .2s token(easings.smooth)',
-  _active: { transform: 'scale(.95)' },
+  WebkitTapHighlightColor: 'transparent',
+  WebkitTouchCallout: 'none',
+  userSelect: 'none',
+  transition:
+    'transform .35s token(easings.spring), background .2s, border-color .2s, box-shadow .2s',
+  // Pressing swells the glass and lets more light through.
+  _active: {
+    transform: 'scale(1.1)',
+    background: 'linear-gradient(135deg, rgb(255 255 255 / .22), rgb(255 255 255 / .08))',
+    borderColor: 'rgb(255 255 255 / .24)',
+    boxShadow: 'inset 0 1px 0 rgb(255 255 255 / .3), 0 16px 36px rgb(0 0 0 / .4)',
+  },
 })
 
 const dotStyle = css({

@@ -26,6 +26,8 @@ export default defineConfig({
         },
         easings: {
           smooth: { value: 'cubic-bezier(.2, .8, .2, 1)' },
+          // Overshoots a little, so pressed glass swells like it has some give.
+          spring: { value: 'cubic-bezier(.3, 1.5, .5, 1)' },
         },
       },
       keyframes: {
@@ -46,8 +48,7 @@ export default defineConfig({
           '35%': {
             transform: 'scale(1.16, 1.08)',
             background: 'rgb(255 255 255 / .2)',
-            boxShadow:
-              'inset 1px 1px 0 rgb(255 255 255 / .5), inset -1px -1px 0 rgb(255 255 255 / .25), 0 6px 18px rgb(0 0 0 / .3)',
+            boxShadow: 'inset 0 1px 0 rgb(255 255 255 / .4), 0 6px 18px rgb(0 0 0 / .3)',
           },
           '75%': { transform: 'scale(.97, 1.02)' },
           '100%': { transform: 'scale(1)' },
@@ -62,9 +63,10 @@ export default defineConfig({
         glass: {
           value: {
             background: 'linear-gradient(135deg, rgb(255 255 255 / .10), rgb(255 255 255 / .03))',
-            border: '1px solid rgb(255 255 255 / .10)',
-            boxShadow:
-              'inset 1px 1px 0 rgb(255 255 255 / .22), inset -1px -1px 0 rgb(255 255 255 / .05), 0 12px 32px rgb(0 0 0 / .35)',
+            // The edge is a plain border so it sits exactly on the rim; the light
+            // only comes from straight above, so it never drifts off the curve.
+            border: '1px solid rgb(255 255 255 / .12)',
+            boxShadow: 'inset 0 1px 0 rgb(255 255 255 / .12), 0 12px 32px rgb(0 0 0 / .35)',
             backdropFilter: 'blur(24px) saturate(180%)',
           },
         },
