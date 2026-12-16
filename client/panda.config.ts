@@ -17,8 +17,14 @@ export default defineConfig({
           subtle: { value: '#a3a6ae' },
           accent: { value: '#4a7de6' },
           accentLight: { value: '#6d9bf5' },
+          // Lighter than subtle, for values next to a label, such as the time in "When".
+          soft: { value: '#c9ccd3' },
+          // Darker than muted, for hints such as "Optional" and "0 / 280".
+          faint: { value: '#6f727a' },
           danger: { value: '#ff6b6b' },
           notice: { value: '#f2b45a' },
+          // A warning that isn't an error, such as logging a past day.
+          caution: { value: '#f7a24a' },
         },
         fonts: {
           sans: { value: "'Inter Variable', system-ui, sans-serif" },
@@ -28,6 +34,8 @@ export default defineConfig({
           smooth: { value: 'cubic-bezier(.2, .8, .2, 1)' },
           // Overshoots a little, so pressed glass swells like it has some give.
           spring: { value: 'cubic-bezier(.3, 1.5, .5, 1)' },
+          // Fast at first, then a long gentle stop, like a sheet on an iPhone.
+          sheet: { value: 'cubic-bezier(.32, .72, 0, 1)' },
         },
       },
       keyframes: {
@@ -42,6 +50,23 @@ export default defineConfig({
           from: { opacity: '0', transform: 'scale(.4)' },
           to: { opacity: '1', transform: 'scale(1)' },
         },
+        // The streak flame swaying, and its bright middle flickering on a different beat.
+        flicker: {
+          '0%, 100%': { transform: 'scale(1, 1) rotate(0deg)' },
+          '25%': { transform: 'scale(.96, 1.06) rotate(-2.5deg)' },
+          '50%': { transform: 'scale(1.03, .97) rotate(1.5deg)' },
+          '75%': { transform: 'scale(.98, 1.04) rotate(-1deg)' },
+        },
+        flickerCore: {
+          '0%, 100%': { opacity: '.9', transform: 'scale(1)' },
+          '30%': { opacity: '.55', transform: 'scale(.9, 1.08)' },
+          '60%': { opacity: '1', transform: 'scale(1.05, .95)' },
+        },
+        // A number that just changed, such as on the stepper.
+        nudge: {
+          from: { opacity: '.5', transform: 'scale(.88)' },
+          to: { opacity: '1', transform: 'none' },
+        },
         // The tab highlight swells into brighter glass as it moves, then settles.
         glide: {
           '0%': { transform: 'scale(1)' },
@@ -52,6 +77,32 @@ export default defineConfig({
           },
           '75%': { transform: 'scale(.97, 1.02)' },
           '100%': { transform: 'scale(1)' },
+        },
+        fadeIn: {
+          from: { opacity: '0' },
+        },
+        // A sheet slides up from the bottom of the screen.
+        sheetIn: {
+          from: { transform: 'translateY(100%)' },
+        },
+        // The same, for a card that floats above the bottom edge: it starts fully off screen.
+        cardIn: {
+          from: { transform: 'translateY(calc(100% + 60px))' },
+        },
+        // Confetti on the Logged screen. Each piece sets its own --x drift and --r spin.
+        fall: {
+          '0%': { transform: 'translate(0, 0) rotate(0)', opacity: '1' },
+          '100%': { transform: 'translate(var(--x), 900px) rotate(var(--r))', opacity: '.9' },
+        },
+        // A ring that grows out of the habit icon and fades away.
+        ring: {
+          '0%': { transform: 'scale(.6)', opacity: '.8' },
+          '100%': { transform: 'scale(1.9)', opacity: '0' },
+        },
+        // Rolls the streak from the old number up to the new one.
+        count: {
+          '0%, 55%': { transform: 'translateY(0)' },
+          '75%, 100%': { transform: 'translateY(-50%)' },
         },
         sheen: {
           '0%': { transform: 'translateX(-120%)' },
@@ -75,6 +126,16 @@ export default defineConfig({
   },
 
   // Registered as an angle so the browser can animate it smoothly.
+  conditions: {
+    extend: {
+      // Hover only with a mouse, so a tap on a phone doesn't leave a button lit up.
+      // A disabled button doesn't react to hover or press.
+      hover: {
+        '@media (hover: hover) and (pointer: fine)': { '&:is(:hover, [data-hover]):not(:disabled)': '@slot' },
+      },
+      active: '&:is(:active, [data-active]):not(:disabled)',
+    },
+  },
   globalVars: {
     '--rim-angle': { syntax: '<angle>', inherits: false, initialValue: '0deg' },
   },

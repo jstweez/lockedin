@@ -92,3 +92,53 @@ export function FlameIcon({ size = 14 }: IconProps) {
     </svg>
   )
 }
+
+export function CloseIcon({ size = 16 }: IconProps) {
+  return (
+    <Icon size={size} strokeWidth={2.4}>
+      <path d="M6 6l12 12M18 6L6 18" />
+    </Icon>
+  )
+}
+
+export function TrashIcon({ size = 17 }: IconProps) {
+  return (
+    <Icon size={size} strokeWidth={2}>
+      <path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5" />
+    </Icon>
+  )
+}
+
+export function CalendarIcon({ size = 18 }: IconProps) {
+  return (
+    <Icon size={size}>
+      <rect x="4" y="5" width="16" height="15" rx="3" />
+      <path d="M4 10h16M9 3v4M15 3v4" />
+    </Icon>
+  )
+}
+
+export function ChevronRightIcon({ size = 16 }: IconProps) {
+  return (
+    <Icon size={size} strokeWidth={2}>
+      <path d="M9 6l6 6-6 6" />
+    </Icon>
+  )
+}
+
+export function CheckIcon({ size = 14, strokeWidth = 2.6 }: IconProps & { strokeWidth?: number }) {
+  return (
+    <Icon size={size} strokeWidth={strokeWidth}>
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </Icon>
+  )
+}
+
+export function CameraIcon({ size = 16 }: IconProps) {
+  return (
+    <Icon size={size} strokeWidth={1.9}>
+      <path d="M4 8h3l2-2.5h6L17 8h3v11H4z" />
+      <circle cx="12" cy="13.5" r="3.5" />
+    </Icon>
+  )
+}
