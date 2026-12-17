@@ -16,6 +16,10 @@ export type Entry = {
 
 export type Entries = {
   entries: Entry[]
+  /** Whether the entries have come back from the server yet, or couldn't be loaded. */
+  status: 'loading' | 'ready' | 'error'
+  /** Tries loading the entries again, such as after an error. */
+  reload: () => void
   addEntry: (entry: Entry) => void
   updateEntry: (entry: Entry) => void
   deleteEntry: (id: string) => void

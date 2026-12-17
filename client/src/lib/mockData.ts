@@ -1,21 +1,7 @@
-import type { Entry } from './entries'
 import type { HabitId } from './habits'
 
-// Made-up data so Today has something to show. The API replaces this in sprint 3.
-
-function todayAt(hours: number, minutes: number): Date {
-  const date = new Date()
-  date.setHours(hours, minutes, 0, 0)
-  return date
-}
-
-export const TODAY_ENTRIES: Entry[] = [
-  { id: '1', habit: 'code', amount: 45, note: 'Drizzle schema for LockedIn', loggedAt: todayAt(23, 42) },
-  { id: '2', habit: 'chess', amount: 3, note: 'Rapid 1881 to 1889', loggedAt: todayAt(21, 10) },
-  { id: '3', habit: 'gym', amount: 60, note: 'Push day', loggedAt: todayAt(18, 30) },
-  { id: '4', habit: 'spanish', amount: 20, note: 'Speak app', loggedAt: todayAt(14, 5) },
-  { id: '5', habit: 'reading', amount: 12, loggedAt: todayAt(8, 15) },
-]
+// Made-up data for what the server doesn't have yet. Habits come from it in sprint 6,
+// and streaks and history in sprint 7.
 
 export const STREAK_DAYS = 12
 

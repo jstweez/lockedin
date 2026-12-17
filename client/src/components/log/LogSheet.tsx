@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { css } from 'styled-system/css'
 import { formatDuration, isToday } from '../../lib/dates'
 import { habitStreak, NOTE_LIMIT, type Entry, useEntries } from '../../lib/entries'
+import { newId } from '../../lib/ids'
 import { amountSettings, formatAmount, HABITS, type HabitId, isTimed, roundAmount } from '../../lib/habits'
 import { HABIT_HISTORY, RECENT_HABITS } from '../../lib/mockData'
 import { AppIcon } from '../ui/AppIcon'
@@ -72,11 +73,6 @@ const tool = css({
   _hover: { filter: 'brightness(1.15)' },
   _active: { transform: 'scale(.95)' },
 })
-
-/** A new id for an entry. The database makes these from sprint 3. */
-function newId(): string {
-  return `${Date.now()}-${Math.random().toString(36).slice(2)}`
-}
 
 type LogSheetProps = {
   /** The habit to start on, such as from Quick start. Otherwise the most recent one. */

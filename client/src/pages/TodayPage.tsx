@@ -22,6 +22,25 @@ const rise = css({ animation: 'rise .6s token(easings.smooth) both' })
 const stats = css({ marginTop: '6px', marginInline: '24px', animationDelay: '.05s' })
 const heading = css({ marginTop: '28px', marginInline: '24px', marginBottom: '4px', animationDelay: '.08s' })
 // Extra room at the bottom so the Log button never covers the last entry.
+// Shown instead of the list if the server can't be reached.
+const problem = css({ marginTop: '48px', paddingInline: '32px', textAlign: 'center' })
+const problemTitle = css({ fontFamily: 'serif', fontSize: '22px', fontWeight: 500, lineHeight: 1.36 })
+const problemText = css({ marginTop: '6px', color: 'subtle', fontSize: '15px', lineHeight: 1.5 })
+const retry = css({
+  marginTop: '20px',
+  height: '44px',
+  paddingInline: '22px',
+  borderRadius: '22px',
+  background: 'white',
+  color: '#15161a',
+  fontSize: '15px',
+  fontWeight: 600,
+  cursor: 'pointer',
+  WebkitTapHighlightColor: 'transparent',
+  transition: 'transform .2s token(easings.smooth), background .2s, color .2s, opacity .2s, filter .2s',
+  _hover: { filter: 'brightness(.92)' },
+  _active: { transform: 'scale(.95)' },
+})
 const list = css({ marginInline: '24px', paddingBottom: '72px' })
 
 // The Log sheet, and the Logged screen after you log. Both are open for a moment
@@ -31,7 +50,7 @@ type Celebration = { entry: Entry; streakBefore: number; streakAfter: number }
 
 export function TodayPage() {
   const [today] = useState(() => formatDay(new Date()))
-  const { entries: allEntries, addEntry } = useEntries()
+  const { entries: allEntries, status, reload, addEntry } = useEntries()
   const [logSheet, setLogSheet] = useState<LogSheetState | null>(null)
   const [celebration, setCelebration] = useState<Celebration | null>(null)
   const [editing, setEditing] = useState<Entry | null>(null)
@@ -87,7 +106,15 @@ export function TodayPage() {
         ]}
       />
 
-      {isEmpty ? (
+      {status === 'error' ? (
+        <div className={`${rise} ${problem}`}>
+          <p className={problemTitle}>Couldn't load your entries</p>
+          <p className={problemText}>Check that the server is running, then try again.</p>
+          <button type="button" className={retry} onClick={reload}>
+            Try again
+          </button>
+        </div>
+      ) : status === 'loading' ? null : isEmpty ? (
         <EmptyToday habits={TRACKED_HABITS} onLog={openLog} />
       ) : (
         <>
