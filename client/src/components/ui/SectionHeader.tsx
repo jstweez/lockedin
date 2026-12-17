@@ -6,14 +6,12 @@ const header = cva({
     variant: {
       // Large serif title for a section of a page, such as "Logged today".
       serif: { fontFamily: 'serif', fontSize: '22px', fontWeight: 500, lineHeight: 1.36 },
-      // Small gray caps above a group of controls, such as "AMOUNT".
+      // Small gray label above a group of controls, such as "Amount". Written in sentence case, never all caps.
       eyebrow: {
         color: 'muted',
-        fontSize: '12px',
+        fontSize: '13px',
         fontWeight: 600,
-        letterSpacing: '.06em',
         lineHeight: 1.2,
-        textTransform: 'uppercase',
       },
     },
   },

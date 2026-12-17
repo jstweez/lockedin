@@ -21,7 +21,8 @@ const button = css({
   fontSize: '16px',
   fontWeight: 600,
   cursor: 'pointer',
-  transition: 'transform .2s token(easings.smooth)',
+  transition: 'transform .2s token(easings.smooth), background .2s, color .2s, opacity .2s, filter .2s',
+  _hover: { filter: 'brightness(1.15)' },
   _active: { transform: 'scale(.95)' },
   // The light that travels around the edge. The mask hides everything but the rim.
   _before: {

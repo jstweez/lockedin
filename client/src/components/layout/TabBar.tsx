@@ -68,6 +68,8 @@ const tab = css({
   WebkitTouchCallout: 'none',
   userSelect: 'none',
   transition: 'transform .35s token(easings.spring), color .3s',
+  // The other tabs light up a little under the mouse.
+  '&:not([aria-current=page])': { _hover: { color: 'soft' } },
   // Only the sliding highlight ever shows; a pressed tab just swells a little.
   _active: { transform: 'scale(1.08)' },
   // NavLink sets aria-current="page" on the tab for the page you're on.
