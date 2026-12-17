@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router'
 import { css } from 'styled-system/css'
+import { EntriesProvider } from '../../lib/EntriesProvider'
 import { TabBar } from './TabBar'
 
 const page = css({
@@ -12,9 +13,11 @@ const page = css({
 /** Wraps every signed-in page. The current page renders where <Outlet /> is. */
 export function AppLayout() {
   return (
-    <div className={page}>
-      <Outlet />
-      <TabBar />
-    </div>
+    <EntriesProvider>
+      <div className={page}>
+        <Outlet />
+        <TabBar />
+      </div>
+    </EntriesProvider>
   )
 }

@@ -45,7 +45,8 @@ const logButton = css({
   color: '#15161a',
   boxShadow: '0 10px 30px rgb(0 0 0 / .5)',
   cursor: 'pointer',
-  transition: 'transform .2s token(easings.smooth)',
+  transition: 'transform .2s token(easings.smooth), background .2s, color .2s, opacity .2s, filter .2s',
+  _hover: { filter: 'brightness(.92)' },
   // Pops in with the same bounce as the icons. "backwards" lets go of it once done, so the tap scale still works.
   animation: 'pop .5s cubic-bezier(.2, .8, .2, 1.3) .1s backwards',
   _active: { transform: 'scale(.95)' },
@@ -68,6 +69,10 @@ const row = css({
   paddingBlock: '11px',
   textAlign: 'left',
   cursor: 'pointer',
+  WebkitTapHighlightColor: 'transparent',
+  transition: 'transform .2s token(easings.smooth), background .2s, color .2s, opacity .2s, filter .2s',
+  _hover: { filter: 'brightness(1.15)' },
+  _active: { transform: 'scale(.98)' },
   '& + &': { borderTop: '1px solid rgb(255 255 255 / .07)' },
 })
 
@@ -85,8 +90,14 @@ const logPill = css({
   lineHeight: 1.2,
 })
 
+type EmptyTodayProps = {
+  habits: HabitId[]
+  /** Opens the Log sheet, on a habit if one was tapped. */
+  onLog: (habit?: HabitId) => void
+}
+
 /** Today before anything is logged: the habits around a big + button, then quick start. */
-export function EmptyToday({ habits }: { habits: HabitId[] }) {
+export function EmptyToday({ habits, onLog }: EmptyTodayProps) {
   return (
     <>
       <section className={ring}>
@@ -107,8 +118,12 @@ export function EmptyToday({ habits }: { habits: HabitId[] }) {
             </span>
           )
         })}
-        {/* Opens the Log sheet once it's built in sprint 2. */}
-        <button type="button" aria-label="Log your first activity" className={`${centered} ${logButton}`}>
+        <button
+          type="button"
+          aria-label="Log your first activity"
+          className={`${centered} ${logButton}`}
+          onClick={() => onLog()}
+        >
           <PlusIcon size={26} strokeWidth={2.4} />
         </button>
       </section>
@@ -128,6 +143,7 @@ export function EmptyToday({ habits }: { habits: HabitId[] }) {
             type="button"
             className={`${rise} ${row}`}
             style={{ animationDelay: `${0.3 + i * 0.05}s` }}
+            onClick={() => onLog(habit)}
           >
             <AppIcon habit={habit} size={38} />
             <span className={name}>{HABITS[habit].name}</span>

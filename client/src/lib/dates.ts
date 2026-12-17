@@ -17,3 +17,60 @@ export function formatMinutes(total: number): string {
   if (hours === 0) return `${minutes}m`
   return `${hours}h ${String(minutes).padStart(2, '0')}m`
 }
+
+/** Midnight at the start of the date's day. */
+export function startOfDay(date: Date): Date {
+  const day = new Date(date)
+  day.setHours(0, 0, 0, 0)
+  return day
+}
+
+/** The same time of day, some days later (or earlier, with a negative number). */
+export function addDays(date: Date, days: number): Date {
+  const moved = new Date(date)
+  moved.setDate(moved.getDate() + days)
+  return moved
+}
+
+/** How many days before today the date is: 0 for today, 1 for yesterday. */
+export function daysAgo(date: Date, now = new Date()): number {
+  // Rounded, because a day with a daylight saving change is an hour shorter or longer.
+  return Math.round((startOfDay(now).getTime() - startOfDay(date).getTime()) / 86_400_000)
+}
+
+export function isToday(date: Date): boolean {
+  return daysAgo(date) === 0
+}
+
+/** "Today", "Yesterday", or a date like "Thu, Dec 10". */
+function dayLabel(date: Date): string {
+  const ago = daysAgo(date)
+  if (ago === 0) return 'Today'
+  if (ago === 1) return 'Yesterday'
+  return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+}
+
+/** Formats a date and time like "Today, 11:42 PM" or "Thu, Dec 10, 9:10 PM". */
+export function formatWhen(date: Date): string {
+  return `${dayLabel(date)}, ${formatTime(date)}`
+}
+
+/** The same, to go inside a sentence: "today at 11:42 PM" or "Thu, Dec 10 at 9:10 PM". */
+export function formatWhenInSentence(date: Date): string {
+  const day = dayLabel(date)
+  return `${daysAgo(date) <= 1 ? day.toLowerCase() : day} at ${formatTime(date)}`
+}
+
+/** Formats minutes like "45 min" or "1 hr 30 min". */
+export function formatDuration(total: number): string {
+  if (total < 60) return `${total} min`
+  const minutes = total % 60
+  return `${Math.floor(total / 60)} hr${minutes ? ` ${minutes} min` : ''}`
+}
+
+/** Formats minutes like "45m", "1h" or "1h 30m", for a big number on its own. */
+export function formatShortDuration(total: number): string {
+  if (total < 60) return `${total}m`
+  const minutes = total % 60
+  return `${Math.floor(total / 60)}h${minutes ? ` ${minutes}m` : ''}`
+}
