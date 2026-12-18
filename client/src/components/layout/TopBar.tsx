@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { css } from 'styled-system/css'
+import { useOpenMenu } from '../../lib/menu'
 import { IconButton } from '../ui/IconButton'
 import { MenuIcon } from '../ui/icons'
 
@@ -54,9 +55,10 @@ const titleStyle = css({
 
 /** Menu button, title and one action on a single row, the same on every page. */
 export function TopBar({ title, subtitle, action }: TopBarProps) {
+  const openMenu = useOpenMenu()
   return (
     <header className={bar}>
-      <IconButton label="Open menu">
+      <IconButton label="Open menu" onClick={openMenu}>
         <MenuIcon />
       </IconButton>
       <div className={text}>

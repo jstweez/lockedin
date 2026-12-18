@@ -4,6 +4,7 @@ import { HABITS } from '../../lib/habits'
 import { AppIcon } from '../ui/AppIcon'
 import { PlusIcon } from '../ui/icons'
 import { SectionHeader } from '../ui/SectionHeader'
+import { rise } from '../ui/motion'
 
 // Where each habit icon sits around the circle, in degrees, starting at the top.
 const RING_ANGLES = [-90, -18, 54, 126, 198]
@@ -52,7 +53,6 @@ const logButton = css({
   _active: { transform: 'scale(.95)' },
 })
 
-const rise = css({ animation: 'rise .6s token(easings.smooth) both' })
 
 const message = css({ paddingInline: '32px', textAlign: 'center', animationDelay: '.2s' })
 const title = css({ fontFamily: 'serif', fontSize: '26px', fontWeight: 500, lineHeight: 1.36 })

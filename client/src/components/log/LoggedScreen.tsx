@@ -9,6 +9,8 @@ import { AppIcon } from '../ui/AppIcon'
 import { CheckIcon } from '../ui/icons'
 import { StreakFlame } from '../ui/StreakFlame'
 import { useLockScroll } from '../ui/useLockScroll'
+import { Button } from '../ui/Button'
+import { rise } from '../ui/motion'
 
 const CONFETTI_COLORS = ['#8e6cef', '#f0663a', '#3d7bf0', '#e5484d', '#e9a23b', '#4fae5c', '#ffffff']
 
@@ -84,7 +86,6 @@ const ring = css({
 })
 const iconPop = css({ display: 'flex', animation: 'pop .55s cubic-bezier(.2, .8, .2, 1.3) both' })
 
-const rise = css({ animation: 'rise .6s token(easings.smooth) both' })
 const title = css({ marginTop: '30px', fontFamily: 'serif', fontSize: '38px', fontWeight: 500, lineHeight: 1.36, animationDelay: '.25s' })
 const summary = css({ marginTop: '8px', color: 'soft', fontSize: '17px', lineHeight: 1.2, animationDelay: '.32s' })
 const amount = css({ color: 'white', fontWeight: 700 })
@@ -125,33 +126,6 @@ const footer = css({
   paddingBottom: 'calc(40px + env(safe-area-inset-bottom))',
 })
 
-const button = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  fontWeight: 600,
-  lineHeight: 1.2,
-  cursor: 'pointer',
-  WebkitTapHighlightColor: 'transparent',
-  transition: 'transform .2s token(easings.smooth), background .2s, color .2s, opacity .2s, filter .2s',
-  _active: { transform: 'scale(.95)' },
-})
-const doneButton = css({
-  height: '56px',
-  borderRadius: '28px',
-  background: 'white',
-  color: '#15161a',
-  fontSize: '17px',
-  boxShadow: '0 10px 28px rgb(0 0 0 / .45)',
-  _hover: { filter: 'brightness(.92)' },
-})
-const againButton = css({
-  height: '50px',
-  borderRadius: '25px',
-  color: 'text',
-  fontSize: '16px',
-  _hover: { background: 'rgb(255 255 255 / .06)' },
-})
 
 type LoggedScreenProps = {
   entry: Entry
@@ -268,12 +242,12 @@ export function LoggedScreen({ entry, streakBefore, streakAfter, onDone, onLogAn
         </main>
 
         <footer className={footer}>
-          <button type="button" className={`${button} ${doneButton}`} onClick={() => leave(onDone)} autoFocus>
+          <Button onClick={() => leave(onDone)} autoFocus>
             Done
-          </button>
-          <button type="button" className={`${button} ${againButton}`} onClick={() => leave(onLogAnother)}>
+          </Button>
+          <Button variant="ghost" onClick={() => leave(onLogAnother)}>
             Log another
-          </button>
+          </Button>
         </footer>
       </div>
     </div>,

@@ -1,0 +1,233 @@
+import { type PointerEvent, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { Link, NavLink, useNavigate } from 'react-router'
+import { css, cx } from 'styled-system/css'
+import { useOpenLog } from '../../lib/log'
+import { useUser } from '../../lib/user'
+import { Avatar } from '../ui/Avatar'
+import { Button } from '../ui/Button'
+import { IconButton } from '../ui/IconButton'
+import { PlusIcon, SettingsIcon } from '../ui/icons'
+import { Wordmark } from '../ui/Logo'
+import { pressable } from '../ui/motion'
+import { useLockScroll } from '../ui/useLockScroll'
+import { PAGES } from './pages'
+
+const SLIDE_OUT = 300 // milliseconds, the same as the transition on the panel
+const CLOSE_DISTANCE = 80 // Swiping the sidebar left this far closes it.
+
+const backdrop = css({
+  position: 'fixed',
+  inset: 0,
+  zIndex: 20,
+  background: 'rgb(8 9 11 / .45)',
+  backdropFilter: 'blur(2px)',
+  animation: 'fadeIn .3s ease-out',
+  transition: 'opacity .3s',
+})
+
+const panel = css({
+  position: 'fixed',
+  top: 0,
+  bottom: 0,
+  left: 0,
+  zIndex: 20,
+  width: '310px',
+  maxWidth: 'calc(100vw - 48px)',
+  display: 'flex',
+  flexDirection: 'column',
+  overflowY: 'auto',
+  paddingTop: 'max(16px, env(safe-area-inset-top))',
+  paddingInline: '12px',
+  paddingBottom: 'calc(26px + env(safe-area-inset-bottom))',
+  borderRightRadius: '28px',
+  background: '#232428',
+  boxShadow: 'inset -1px 0 0 rgb(255 255 255 / .06), 24px 0 60px rgb(0 0 0 / .5)',
+  outline: 'none',
+  // Up and down still scrolls on a phone. Sideways is the swipe to close.
+  touchAction: 'pan-y',
+  userSelect: 'none',
+  // "backwards" lets go once it's in, so a swipe can move the panel.
+  animation: 'sidebarIn .38s token(easings.smooth) backwards',
+  transition: 'transform .3s token(easings.sheet)',
+})
+
+const logo = css({ height: '44px', flexShrink: 0, display: 'flex', alignItems: 'center', paddingInline: '10px' })
+const logButton = css({ marginTop: '18px' })
+
+const nav = css({ marginTop: '16px', display: 'flex', flexDirection: 'column', gap: '2px' })
+const navLink = css({
+  height: '46px',
+  display: 'flex',
+  alignItems: 'center',
+  gap: '14px',
+  paddingInline: '12px',
+  borderRadius: '14px',
+  color: 'soft',
+  fontSize: '16px',
+  fontWeight: 500,
+  whiteSpace: 'nowrap',
+  '& svg': { color: 'muted' },
+  _hover: { background: 'rgb(255 255 255 / .05)' },
+  // NavLink sets aria-current="page" on the link for the page you're on.
+  _currentPage: {
+    background: 'rgb(255 255 255 / .08)',
+    color: 'white',
+    fontWeight: 600,
+    '& svg': { color: 'white' },
+  },
+})
+
+const footer = css({
+  marginTop: 'auto',
+  display: 'flex',
+  alignItems: 'center',
+  gap: '8px',
+  paddingTop: '14px',
+  paddingLeft: '10px',
+  borderTop: '1px solid rgb(255 255 255 / .07)',
+})
+const person = css({ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: '12px' })
+const personText = css({ flex: 1, minWidth: 0 })
+const personName = css({ display: 'block', fontSize: '15px', fontWeight: 600, lineHeight: 1.3, truncate: true })
+const personHandle = css({ display: 'block', color: 'muted', fontSize: '13px', lineHeight: 1.3, truncate: true })
+
+/** The menu that slides in from the left. Close it with a tap outside, a swipe left or Escape. */
+export function Sidebar({ onClose }: { onClose: () => void }) {
+  const user = useUser()
+  const openLog = useOpenLog()
+  const navigate = useNavigate()
+  const [closing, setClosing] = useState(false)
+  const [dragX, setDragX] = useState(0)
+  const [dragging, setDragging] = useState(false)
+  const isClosing = useRef(false)
+  const dragged = useRef(false)
+  const panelRef = useRef<HTMLElement>(null)
+
+  useLockScroll()
+
+  // Move focus into the sidebar, and back to the menu button once it's gone.
+  useEffect(() => {
+    const before = document.activeElement
+    panelRef.current?.focus()
+    return () => {
+      if (before instanceof HTMLElement && before.isConnected) before.focus({ preventScroll: true })
+    }
+  }, [])
+
+  // Slides away, then tells the layout it's gone. Links run this too, so the new page shows underneath.
+  function close() {
+    if (isClosing.current) return
+    isClosing.current = true
+    setClosing(true)
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    setTimeout(onClose, reduced ? 0 : SLIDE_OUT)
+  }
+
+  function startDrag(event: PointerEvent) {
+    const startX = event.clientX
+    let distance = 0
+    dragged.current = false
+
+    function move(moved: globalThis.PointerEvent) {
+      distance = startX - moved.clientX
+      // A few pixels of wobble is still a tap, not a swipe.
+      if (!dragged.current && distance > 8) {
+        dragged.current = true
+        setDragging(true)
+      }
+      if (dragged.current) setDragX(Math.max(0, distance))
+    }
+
+    function end(ended: globalThis.PointerEvent) {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', end)
+      window.removeEventListener('pointercancel', end)
+      if (!dragged.current) return
+      setDragging(false)
+      // A cancelled swipe means the browser took over, such as to scroll.
+      if (ended.type === 'pointerup' && distance > CLOSE_DISTANCE) close()
+      else setDragX(0)
+    }
+
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', end)
+    window.addEventListener('pointercancel', end)
+  }
+
+  let transform: string | undefined
+  if (closing) transform = 'translateX(-100%)'
+  else if (dragX > 0) transform = `translateX(${-dragX}px)`
+
+  return createPortal(
+    <>
+      <div className={backdrop} style={{ opacity: closing ? 0 : 1 }} onClick={close} aria-hidden />
+      <aside
+        ref={panelRef}
+        role="dialog"
+        aria-modal
+        aria-label="Menu"
+        tabIndex={-1}
+        className={panel}
+        style={{ transform, transition: dragging ? 'none' : undefined }}
+        onKeyDown={(event) => event.key === 'Escape' && close()}
+        onPointerDown={startDrag}
+        // Links would otherwise start the browser's own drag and cut the swipe short.
+        onDragStart={(event) => event.preventDefault()}
+        onClickCapture={(event) => {
+          // Letting go of a swipe on top of a link shouldn't also open it.
+          if (!dragged.current) return
+          event.preventDefault()
+          event.stopPropagation()
+          dragged.current = false
+        }}
+      >
+        <div className={logo}>
+          <Wordmark size="md" />
+        </div>
+
+        <Button
+          size="sm"
+          className={logButton}
+          onClick={() => {
+            close()
+            openLog()
+          }}
+        >
+          <PlusIcon />
+          Log activity
+        </Button>
+
+        <nav className={nav}>
+          {PAGES.map(({ to, label, icon: Icon }) => (
+            <NavLink key={to} to={to} className={cx(pressable, navLink)} onClick={close}>
+              <Icon />
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className={footer}>
+          <Link to="/profile" className={cx(pressable, person)} onClick={close}>
+            <Avatar name={user.name} image={user.image} size={38} />
+            <span className={personText}>
+              <span className={personName}>{user.name}</span>
+              <span className={personHandle}>@{user.username}</span>
+            </span>
+          </Link>
+          <IconButton
+            label="Settings"
+            look="flat"
+            onClick={() => {
+              close()
+              navigate('/settings')
+            }}
+          >
+            <SettingsIcon />
+          </IconButton>
+        </div>
+      </aside>
+    </>,
+    document.body,
+  )
+}

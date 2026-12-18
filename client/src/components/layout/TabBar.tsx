@@ -1,12 +1,6 @@
 import { NavLink, useLocation } from 'react-router'
 import { css } from 'styled-system/css'
-import { GridIcon, HomeIcon, PersonIcon } from '../ui/icons'
-
-const TABS = [
-  { to: '/today', label: 'Today', icon: HomeIcon },
-  { to: '/progress', label: 'Progress', icon: GridIcon },
-  { to: '/profile', label: 'Profile', icon: PersonIcon },
-]
+import { PAGES } from './pages'
 
 const bar = css({
   layerStyle: 'glass',
@@ -79,19 +73,19 @@ const tab = css({
   },
 })
 
+/** The main pages, at the bottom of the screen. Hidden on other pages, such as Settings. */
 export function TabBar() {
   const { pathname } = useLocation()
-  const current = TABS.findIndex((item) => pathname.startsWith(item.to))
+  const current = PAGES.findIndex((item) => pathname.startsWith(item.to))
+  if (current < 0) return null
 
   return (
     <nav className={bar}>
-      {current >= 0 && (
-        <div className={track} style={{ transform: `translateX(${current * 100}%)` }}>
-          {/* A new key replays the glass animation each time the tab changes. */}
-          <div key={current} className={highlight} />
-        </div>
-      )}
-      {TABS.map(({ to, label, icon: Icon }) => (
+      <div className={track} style={{ transform: `translateX(${current * 100}%)` }}>
+        {/* A new key replays the glass animation each time the tab changes. */}
+        <div key={current} className={highlight} />
+      </div>
+      {PAGES.map(({ to, label, icon: Icon }) => (
         <NavLink key={to} to={to} className={tab}>
           <Icon />
           {label}
