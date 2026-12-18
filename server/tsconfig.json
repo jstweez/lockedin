@@ -3,6 +3,8 @@
     "target": "es2023",
     "module": "nodenext",
     "types": ["node"],
+    // Vercel builds from a temporary folder, so it has to be told where the types are.
+    "typeRoots": ["./node_modules/@types", "../node_modules/@types"],
     "strict": true,
     "skipLibCheck": true,
     "noEmit": true
