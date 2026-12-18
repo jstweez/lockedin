@@ -18,5 +18,5 @@ export const HABIT_KEYS = [
 
 export type HabitKey = (typeof HABIT_KEYS)[number]
 
-/** The habits a new person starts with, in order. Picking habits comes in sprint 6. */
+/** The habits everyone starts with, in order. */
 export const STARTER_HABITS: HabitKey[] = ['code', 'spanish', 'chess', 'reading', 'gym', 'run', 'finance', 'weight']

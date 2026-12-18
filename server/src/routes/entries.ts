@@ -3,9 +3,9 @@ import { and, desc, eq, gte, lt, max } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { type ZodType, z } from 'zod'
 import { db } from '../db/index.js'
-import { currentUserId } from '../db/localUser.js'
 import { entries, habits } from '../db/schema.js'
 import { HABIT_KEYS, type HabitKey } from '../habits.js'
+import { requireUser, type SignedIn } from '../middleware/requireUser.js'
 
 // A little slack for a phone clock that runs slightly ahead of the server's.
 const CLOCK_SLACK = 5 * 60 * 1000
@@ -85,10 +85,12 @@ async function findEntry(userId: string, id: string) {
   return entry
 }
 
-export const entriesRoute = new Hono()
+export const entriesRoute = new Hono<SignedIn>()
+  // Everything here is the signed-in person's own entries.
+  .use(requireUser)
   /** GET /api/entries?from=&to=: your entries, newest first, optionally between two times. */
   .get('/', valid('query', range), async (c) => {
-    const userId = await currentUserId()
+    const userId = c.get('userId')
     const { from, to } = c.req.valid('query')
     const list = await db
       .select(entryColumns)
@@ -107,7 +109,7 @@ export const entriesRoute = new Hono()
 
   /** POST /api/entries: log something. Returns the saved entry. */
   .post('/', valid('json', newEntry), async (c) => {
-    const userId = await currentUserId()
+    const userId = c.get('userId')
     const { id, habit, amount, note, loggedAt } = c.req.valid('json')
     const habitId = await habitRowId(userId, habit)
     const [saved] = await db
@@ -121,7 +123,7 @@ export const entriesRoute = new Hono()
 
   /** PATCH /api/entries/:id: change the amount, note or time. Returns the updated entry. */
   .patch('/:id', valid('param', idParam), valid('json', entryChanges), async (c) => {
-    const userId = await currentUserId()
+    const userId = c.get('userId')
     const { id } = c.req.valid('param')
     const { note, ...rest } = c.req.valid('json')
     const changes = note === undefined ? rest : { ...rest, note: note || null }
@@ -136,7 +138,7 @@ export const entriesRoute = new Hono()
 
   /** DELETE /api/entries/:id */
   .delete('/:id', valid('param', idParam), async (c) => {
-    const userId = await currentUserId()
+    const userId = c.get('userId')
     const { id } = c.req.valid('param')
     const deleted = await db
       .delete(entries)
