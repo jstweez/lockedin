@@ -1,4 +1,3 @@
-import { serve } from '@hono/node-server'
 import { Hono } from 'hono'
 import { HTTPException } from 'hono/http-exception'
 import { auth } from './auth.js'
@@ -20,8 +19,5 @@ app.onError((error, c) => {
   return c.json({ error: 'Something went wrong' }, 500)
 })
 
-const port = Number(process.env.PORT ?? 3001)
-
-serve({ fetch: app.fetch, port, hostname: 'localhost' }, () => {
-  console.log(`API running on http://localhost:${port}/api`)
-})
+// Vercel runs whatever this file exports. On your own computer, dev.ts serves it.
+export default app
