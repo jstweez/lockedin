@@ -8,6 +8,8 @@ const group = cva({
       fill: { gap: '6px' },
       // Chips as wide as their text, such as Today and Yesterday. The picked one gets brighter.
       soft: { gap: '8px' },
+      // Chips as wide as their text that wrap onto more lines, such as username ideas. The picked one turns white.
+      pick: { gap: '8px', flexWrap: 'wrap' },
     },
   },
 })
@@ -30,6 +32,7 @@ const chip = cva({
     look: {
       fill: { flex: 1, minWidth: 0 },
       soft: { paddingInline: '14px' },
+      pick: { paddingInline: '14px' },
     },
     selected: { true: {}, false: {} },
   },
@@ -38,6 +41,8 @@ const chip = cva({
     { look: 'fill', selected: false, css: { background: 'rgb(255 255 255 / .07)', color: '#d4d6db' } },
     { look: 'soft', selected: true, css: { background: 'rgb(255 255 255 / .16)', color: 'white' } },
     { look: 'soft', selected: false, css: { background: 'rgb(255 255 255 / .06)', color: 'soft' } },
+    { look: 'pick', selected: true, css: { background: 'white', color: '#15161a' } },
+    { look: 'pick', selected: false, css: { background: 'rgb(255 255 255 / .07)', color: 'text' } },
   ],
 })
 
@@ -46,7 +51,7 @@ type ChipGroupProps<T> = {
   /** The picked value, or none. */
   selected?: T
   onSelect: (value: T) => void
-  look?: 'fill' | 'soft'
+  look?: 'fill' | 'soft' | 'pick'
   className?: string
 }
 

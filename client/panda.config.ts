@@ -85,7 +85,11 @@ export default defineConfig({
         sheetIn: {
           from: { transform: 'translateY(100%)' },
         },
-        // The same, for a card that floats above the bottom edge: it starts fully off screen.
+        // The sidebar slides in from the left.
+        sidebarIn: {
+          from: { transform: 'translateX(-100%)' },
+        },
+        // Like sheetIn, for a card that floats above the bottom edge: it starts fully off screen.
         cardIn: {
           from: { transform: 'translateY(calc(100% + 60px))' },
         },
@@ -107,6 +111,41 @@ export default defineConfig({
         sheen: {
           '0%': { transform: 'translateX(-120%)' },
           '60%, 100%': { transform: 'translateX(220%)' },
+        },
+        // The landing page. A square filling in on the habit grid.
+        fillIn: {
+          from: { opacity: '0', transform: 'scale(.3)' },
+          to: { opacity: '1', transform: 'none' },
+        },
+        // The streak counting up to 47, from a column of numbers sliding down.
+        roll: {
+          from: { transform: 'translateY(-7em)' },
+          to: { transform: 'translateY(0)' },
+        },
+        // A widget icon floating gently up and down.
+        bob: {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-8px)' },
+        },
+        // A notification dropping in from the top.
+        dropIn: {
+          '0%, 30%': { opacity: '0', transform: 'translateY(-30px) scale(.95)' },
+          '100%': { opacity: '1', transform: 'none' },
+        },
+        // The score gauge drawing itself. The path sets --len, its drawn length.
+        sweep: {
+          from: { strokeDashoffset: 'var(--len)' },
+          to: { strokeDashoffset: '0' },
+        },
+        // The streak flame swaying on the landing page.
+        sway: {
+          '0%, 100%': { transform: 'scale(1) rotate(-3deg)' },
+          '50%': { transform: 'scale(1.1) rotate(3deg)' },
+        },
+        // Three dots pulsing one after another while connecting to Google or GitHub.
+        pulse: {
+          '0%, 80%, 100%': { opacity: '.2', transform: 'scale(.7)' },
+          '40%': { opacity: '1', transform: 'none' },
         },
       },
       // The glass look, shared by every floating control: layerStyle: 'glass'.

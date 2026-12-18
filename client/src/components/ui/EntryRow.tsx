@@ -4,8 +4,8 @@ import { formatTime } from '../../lib/dates'
 import { formatAmount, HABITS } from '../../lib/habits'
 import type { Entry } from '../../lib/entries'
 import { AppIcon } from './AppIcon'
+import { rise } from './motion'
 
-const item = css({ animation: 'rise .6s token(easings.smooth) both' })
 
 const row = css({
   display: 'flex',
@@ -44,7 +44,7 @@ export function EntryRow({ entry, style, onClick }: EntryRowProps) {
   const habit = HABITS[entry.habit]
 
   return (
-    <li className={item} style={style}>
+    <li className={rise} style={style}>
       <button type="button" className={row} onClick={onClick}>
         <AppIcon habit={entry.habit} size={38} />
         <span className={text}>

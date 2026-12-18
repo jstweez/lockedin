@@ -38,6 +38,7 @@ const panel = css({
   display: 'flex',
   flexDirection: 'column',
   maxWidth: '430px',
+  maxHeight: 'calc(100dvh - 40px)',
   marginInline: 'auto',
   borderTopRadius: '32px',
   background: 'linear-gradient(180deg, #2a2c31, #222327)',
@@ -79,12 +80,12 @@ const contentScrolled = css({
 type SheetProps = {
   /** Read out by screen readers, such as "Log an activity". */
   label: string
-  /** Space between the top of the screen and the sheet. */
-  top: number
+  /** Space between the top of the screen and the sheet. Leave it out to fit the sheet to what's in it. */
+  top?: number
   /** Space under the last thing in the sheet, above the home bar. */
   bottomSpace: number
   /** Usually a SheetBar: stays put while the rest scrolls. */
-  header: ReactNode
+  header?: ReactNode
   children: ReactNode
   /** Runs once the sheet has slid away. */
   onClose: () => void
