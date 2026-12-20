@@ -17,12 +17,13 @@ function loadFrom(): Date {
 export function EntriesProvider({ children }: { children: ReactNode }) {
   const [entries, setEntries] = useState<Entry[]>([])
   const [status, setStatus] = useState<Entries['status']>('loading')
+  const [since] = useState(loadFrom)
   // Saves run one after another, so an edit never reaches the server before the entry itself.
   const saving = useRef<Promise<unknown>>(Promise.resolve())
 
   const load = useCallback(
     () =>
-      fetchEntries(loadFrom()).then(
+      fetchEntries({ from: since }).then(
         (list) => {
           setEntries(list)
           setStatus('ready')
@@ -32,7 +33,7 @@ export function EntriesProvider({ children }: { children: ReactNode }) {
           setStatus('error')
         },
       ),
-    [],
+    [since],
   )
 
   // Once, when the app opens.
@@ -58,6 +59,7 @@ export function EntriesProvider({ children }: { children: ReactNode }) {
   const value = useMemo<Entries>(
     () => ({
       entries,
+      since,
       status,
       reload,
       addEntry: (entry) => {
@@ -73,7 +75,7 @@ export function EntriesProvider({ children }: { children: ReactNode }) {
         save(() => removeEntry(id))
       },
     }),
-    [entries, status, reload, save],
+    [entries, since, status, reload, save],
   )
 
   return <EntriesContext value={value}>{children}</EntriesContext>

@@ -15,9 +15,13 @@ function fromJson(json: EntryJson): Entry {
   }
 }
 
-/** Your entries logged since a time, newest first. */
-export async function fetchEntries(since: Date): Promise<Entry[]> {
-  const list = await api<EntryJson[]>(`/entries?from=${encodeURIComponent(since.toISOString())}`)
+/** Your entries, newest first: from a time, before a time, and for one habit, each only if given. */
+export async function fetchEntries({ from, to, habit }: { from?: Date; to?: Date; habit?: HabitId }): Promise<Entry[]> {
+  const query = new URLSearchParams()
+  if (from) query.set('from', from.toISOString())
+  if (to) query.set('to', to.toISOString())
+  if (habit) query.set('habit', habit)
+  const list = await api<EntryJson[]>(`/entries?${query}`)
   return list.map(fromJson)
 }
 

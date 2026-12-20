@@ -1,3 +1,5 @@
+import { currentSettings } from './settings'
+
 /** Formats a date like "Saturday, Dec 12". */
 export function formatDay(date: Date): string {
   const weekday = date.toLocaleDateString('en-US', { weekday: 'long' })
@@ -5,8 +7,11 @@ export function formatDay(date: Date): string {
   return `${weekday}, ${day}`
 }
 
-/** Formats a time like "9:10 PM". */
+/** Formats a time like "9:10 PM", or "21:10" with the 24-hour clock picked in Units. */
 export function formatTime(date: Date): string {
+  if (currentSettings().timeFormat === '24h') {
+    return date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false })
+  }
   return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
 }
 
@@ -73,4 +78,27 @@ export function formatShortDuration(total: number): string {
   if (total < 60) return `${total}m`
   const minutes = total % 60
   return `${Math.floor(total / 60)}h${minutes ? ` ${minutes}m` : ''}`
+}
+
+/** Midnight on the first day of the date's week, Sunday or Monday as picked in Units. */
+export function startOfWeek(date: Date): Date {
+  const firstDay = currentSettings().weekStart === 'sun' ? 0 : 1
+  const day = startOfDay(date)
+  return addDays(day, -((day.getDay() - firstDay + 7) % 7))
+}
+
+/** The days of the week as single letters, in order from the first day of the week. */
+export function weekdayLetters(): string[] {
+  return currentSettings().weekStart === 'sun' ? ['S', 'M', 'T', 'W', 'T', 'F', 'S'] : ['M', 'T', 'W', 'T', 'F', 'S', 'S']
+}
+
+/** A key for the date's day, such as "2026-12-20", for adding up entries by day. */
+export function dayKey(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
+
+/** Formats a date like "Jan 4", with the year too if it isn't this year: "Jan 4, 2025". */
+export function formatShortDate(date: Date): string {
+  const sameYear = date.getFullYear() === new Date().getFullYear()
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: sameYear ? undefined : 'numeric' })
 }

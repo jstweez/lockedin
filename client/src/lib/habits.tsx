@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import { formatDuration, formatShortDuration } from './dates'
+import { currentSettings } from './settings'
 
 export type HabitId =
   | 'code'
@@ -225,3 +227,125 @@ export function roundAmount(amount: number): number {
 export function formatAmount(habit: Habit, amount: number): string {
   return `${amount} ${amount === 1 ? habit.unit.one : habit.unit.many}`
 }
+
+// Units. Amounts are saved in lb and mi, and shown in kg or km if that's what you picked in Units.
+
+const LB_PER_KG = 2.20462
+const KM_PER_MI = 1.609344
+
+/** How many shown units make one saved unit for the habit: 1 unless it's shown in kg or km. */
+function unitFactor(id: HabitId): number {
+  const { weightUnit, distanceUnit } = currentSettings()
+  if (id === 'weight' && weightUnit === 'kg') return 1 / LB_PER_KG
+  if (id === 'run' && distanceUnit === 'km') return KM_PER_MI
+  return 1
+}
+
+/** The habit as it's shown to you: Body weight in kg and Run in km, if you picked those in Units. */
+export function shownHabit(id: HabitId): Habit {
+  const habit = HABITS[id]
+  const { weightUnit, distanceUnit } = currentSettings()
+  if (id === 'weight' && weightUnit === 'kg') {
+    return {
+      ...habit,
+      unit: { one: 'kg', many: 'kg' },
+      glyph: { text: 'kg', compact: true },
+      amount: { start: 73.5, step: 0.1, quick: [72, 73, 74, 75, 76], wheel: { min: 20, max: 230 } },
+    }
+  }
+  if (id === 'run' && distanceUnit === 'km') {
+    return { ...habit, unit: { one: 'km', many: 'km' }, amount: { start: 5, step: 0.5, quick: [2, 3, 5, 10, 21.1] } }
+  }
+  return habit
+}
+
+/** A saved amount in the unit you see, such as 162.4 lb as 73.7 kg. */
+export function toShown(id: HabitId, saved: number): number {
+  const factor = unitFactor(id)
+  return factor === 1 ? saved : roundAmount(saved * factor)
+}
+
+/** An amount you picked, in the unit it's saved in. */
+export function toSaved(id: HabitId, shown: number): number {
+  return shown / unitFactor(id)
+}
+
+/** A saved amount written with the unit you see, such as "45 min" or "73.7 kg". */
+export function formatSaved(id: HabitId, saved: number): string {
+  return formatAmount(shownHabit(id), toShown(id, saved))
+}
+
+// Weekly targets: how many days a week, and how much on a day counts as hitting it.
+
+type Target = {
+  /** How much a day, in the saved unit, until you pick your own. */
+  amount: number
+  /** The amounts to pick from, in the shown unit. Run has its own for km. */
+  choices: number[]
+  kmChoices?: number[]
+  /** For screen time: staying under the amount is the goal. */
+  limit?: boolean
+  /** Any log counts, such as one weigh-in. Then there's no amount to pick. */
+  anyLog?: string
+}
+
+const TIMED_CHOICES = [15, 30, 45, 60, 90, 120]
+
+export const TARGETS: Record<HabitId, Target> = {
+  code: { amount: 60, choices: TIMED_CHOICES },
+  spanish: { amount: 20, choices: [10, 15, 20, 30, 45, 60] },
+  chess: { amount: 3, choices: [1, 2, 3, 5, 10, 15] },
+  reading: { amount: 10, choices: [5, 10, 20, 30, 40, 50] },
+  gym: { amount: 60, choices: [30, 45, 60, 75, 90, 120] },
+  run: { amount: 2, choices: [1, 2, 3, 4, 5, 6.2], kmChoices: [2, 3, 5, 8, 10, 21.1] },
+  finance: { amount: 15, choices: [10, 15, 20, 30, 45, 60] },
+  weight: { amount: 1, choices: [], anyLog: 'weigh-in' },
+  meals: { amount: 3, choices: [1, 2, 3, 4, 5, 6] },
+  sleep: { amount: 8, choices: [6, 7, 7.5, 8, 8.5, 9] },
+  screen: { amount: 240, choices: [60, 120, 180, 240, 300, 360], limit: true },
+  classes: { amount: 60, choices: [30, 50, 75, 90, 120, 180] },
+  leetcode: { amount: 1, choices: [1, 2, 3, 4, 5, 6] },
+  github: { amount: 1, choices: [1, 2, 3, 5, 8, 10] },
+}
+
+/** The amounts to pick from for a daily target, in the shown unit. */
+export function targetChoices(id: HabitId): number[] {
+  const target = TARGETS[id]
+  return id === 'run' && currentSettings().distanceUnit === 'km' ? (target.kmChoices ?? target.choices) : target.choices
+}
+
+/** A target amount picked from the chips, such as "1h 30m" or "3 games". */
+export function formatChoice(id: HabitId, shown: number): string {
+  return isTimed(HABITS[id]) ? formatShortDuration(shown) : formatAmount(shownHabit(id), shown)
+}
+
+/** A day's target amount, such as "60 min", "3 games", "under 4 hr" or "1 weigh-in". */
+export function formatTargetAmount(id: HabitId, saved: number): string {
+  const target = TARGETS[id]
+  if (target.anyLog) return `1 ${target.anyLog}`
+  const amount = isTimed(HABITS[id]) ? formatDuration(saved) : formatSaved(id, saved)
+  return `${target.limit ? 'under ' : ''}${amount}`
+}
+
+/** The same with "a day", such as "60 min a day". */
+export function formatDailyTarget(id: HabitId, saved: number): string {
+  return `${formatTargetAmount(id, saved)} a day`
+}
+
+/** Whether a day's total hits the target. For screen time, a logged day under the limit. */
+export function hitsTarget(id: HabitId, dayTotal: number | undefined, saved: number): boolean {
+  if (dayTotal === undefined) return false
+  const target = TARGETS[id]
+  if (target.anyLog) return true
+  if (target.limit) return dayTotal <= saved
+  // A little slack, so 4.99 km saved as miles still counts as 5.
+  return dayTotal >= saved - 1e-6
+}
+
+/** The Widgets screen's groups, in order. */
+export const HABIT_GROUPS: { name: string; habits: HabitId[] }[] = [
+  { name: 'Learning', habits: ['code', 'spanish', 'reading', 'finance', 'leetcode', 'github'] },
+  { name: 'Games', habits: ['chess'] },
+  { name: 'Body', habits: ['gym', 'run', 'weight', 'meals', 'sleep'] },
+  { name: 'Life', habits: ['screen', 'classes'] },
+]
