@@ -207,3 +207,96 @@ export function GitHubIcon({ size = 18 }: IconProps) {
     </svg>
   )
 }
+
+export function SearchIcon({ size = 18 }: IconProps) {
+  return (
+    <Icon size={size} strokeWidth={2}>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M16 16l4 4" />
+    </Icon>
+  )
+}
+
+export function PencilIcon({ size = 18 }: IconProps) {
+  return (
+    <Icon size={size}>
+      <path d="M5 19h4L19 9l-4-4L5 15z" />
+      <path d="M13 7l4 4" />
+    </Icon>
+  )
+}
+
+/** Widgets you track, in Settings. */
+export function WidgetsIcon({ size = 18 }: IconProps) {
+  return (
+    <Icon size={size} strokeWidth={2.1}>
+      <rect x="4" y="4" width="6.5" height="6.5" rx="2" />
+      <rect x="13.5" y="4" width="6.5" height="6.5" rx="2" />
+      <rect x="4" y="13.5" width="6.5" height="6.5" rx="2" />
+      <path d="M16.75 13.5v6.5M13.5 16.75H20" />
+    </Icon>
+  )
+}
+
+/** Weekly targets, in Settings. */
+export function TargetIcon({ size = 18 }: IconProps) {
+  return (
+    <Icon size={size} strokeWidth={2.1}>
+      <circle cx="12" cy="12" r="8" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="12" cy="12" r=".8" fill="currentColor" />
+    </Icon>
+  )
+}
+
+/** Units, in Settings: a ruler. */
+export function RulerIcon({ size = 18 }: IconProps) {
+  return (
+    <Icon size={size} strokeWidth={2.1}>
+      <path d="M20.5 15.5a2 2 0 0 1 0 2.8l-2.2 2.2a2 2 0 0 1-2.8 0L3.5 8.5a2 2 0 0 1 0-2.8l2.2-2.2a2 2 0 0 1 2.8 0z" />
+      <path d="M14 12l1.6-1.6M11 9l1.6-1.6M8 6l1.6-1.6M17 15l1.6-1.6" />
+    </Icon>
+  )
+}
+
+/** Body weight, on the Units screen: a scale. */
+export function ScaleIcon({ size = 18 }: IconProps) {
+  return (
+    <Icon size={size} strokeWidth={2.1}>
+      <rect x="4" y="4" width="16" height="16" rx="4" />
+      <path d="M8.5 9.5a5 5 0 0 1 7 0" />
+      <path d="M12 9.5l1.4 2.4" />
+    </Icon>
+  )
+}
+
+/** Distance, on the Units screen: a route between two points. */
+export function RouteIcon({ size = 18 }: IconProps) {
+  return (
+    <Icon size={size} strokeWidth={2.1}>
+      <circle cx="6" cy="18" r="2" />
+      <circle cx="18" cy="6" r="2" />
+      <path d="M8 18h7.5a3 3 0 0 0 0-6h-7a3 3 0 0 1 0-6H16" />
+    </Icon>
+  )
+}
+
+/** Week starts on, on the Units screen. */
+export function WeekIcon({ size = 18 }: IconProps) {
+  return (
+    <Icon size={size} strokeWidth={2.1}>
+      <rect x="4" y="5" width="16" height="15" rx="2.5" />
+      <path d="M4 10h16M8.5 3v4M15.5 3v4" />
+    </Icon>
+  )
+}
+
+/** Time format, on the Units screen. */
+export function ClockIcon({ size = 18 }: IconProps) {
+  return (
+    <Icon size={size} strokeWidth={2.1}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3 2" />
+    </Icon>
+  )
+}

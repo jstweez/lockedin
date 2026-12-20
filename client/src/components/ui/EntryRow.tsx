@@ -1,11 +1,11 @@
 import type { CSSProperties } from 'react'
 import { css } from 'styled-system/css'
-import { formatTime } from '../../lib/dates'
-import { formatAmount, HABITS } from '../../lib/habits'
+import { formatShortDuration, formatTime, formatWhen } from '../../lib/dates'
+import { formatSaved, isTimed, shownHabit } from '../../lib/habits'
 import type { Entry } from '../../lib/entries'
 import { AppIcon } from './AppIcon'
+import { ChevronRightIcon } from './icons'
 import { rise } from './motion'
-
 
 const row = css({
   display: 'flex',
@@ -30,6 +30,9 @@ const title = css({ display: 'block', fontSize: '15px', fontWeight: 600 })
 const amountStyle = css({ fontWeight: 500 })
 const note = css({ display: 'block', marginTop: '2px', color: 'subtle', fontSize: '13px', truncate: true })
 const time = css({ color: 'muted', fontSize: '12px', lineHeight: 1.2, whiteSpace: 'nowrap' })
+const when = css({ color: 'muted', fontWeight: 500 })
+const sideAmount = css({ fontSize: '15px', fontWeight: 700, lineHeight: 1.2, whiteSpace: 'nowrap' })
+const chevron = css({ display: 'flex', color: 'faint' })
 
 type EntryRowProps = {
   entry: Entry
@@ -37,11 +40,38 @@ type EntryRowProps = {
   style?: CSSProperties
   /** Opens the entry to edit it. */
   onClick: () => void
+  /**
+   * today: the habit's icon, name and amount, and the time, for Today.
+   * history: the day and time, and the amount on the right, for one habit's page.
+   */
+  variant?: 'today' | 'history'
 }
 
 /** One logged activity: habit icon, amount, note and time. Tap it to edit. */
-export function EntryRow({ entry, style, onClick }: EntryRowProps) {
-  const habit = HABITS[entry.habit]
+export function EntryRow({ entry, style, onClick, variant = 'today' }: EntryRowProps) {
+  const habit = shownHabit(entry.habit)
+
+  if (variant === 'history') {
+    const [day, clock] = splitWhen(entry.loggedAt)
+    return (
+      <li className={rise} style={style}>
+        <button type="button" className={row} onClick={onClick}>
+          <span className={text}>
+            <span className={title}>
+              {day} <span className={when}>· {clock}</span>
+            </span>
+            {entry.note && <span className={note}>{entry.note}</span>}
+          </span>
+          <span className={sideAmount} style={{ color: habit.color }}>
+            {isTimed(habit) ? formatShortDuration(entry.amount) : formatSaved(entry.habit, entry.amount)}
+          </span>
+          <span className={chevron}>
+            <ChevronRightIcon />
+          </span>
+        </button>
+      </li>
+    )
+  }
 
   return (
     <li className={rise} style={style}>
@@ -51,7 +81,7 @@ export function EntryRow({ entry, style, onClick }: EntryRowProps) {
           <span className={title}>
             {habit.name}{' '}
             <span className={amountStyle} style={{ color: habit.color }}>
-              +{formatAmount(habit, entry.amount)}
+              +{formatSaved(entry.habit, entry.amount)}
             </span>
           </span>
           {entry.note && <span className={note}>{entry.note}</span>}
@@ -62,4 +92,10 @@ export function EntryRow({ entry, style, onClick }: EntryRowProps) {
       </button>
     </li>
   )
+}
+
+/** "Today, 11:42 PM" as "Today" and "11:42 PM". */
+function splitWhen(date: Date): [string, string] {
+  const clock = formatTime(date)
+  return [formatWhen(date).slice(0, -(clock.length + 2)), clock]
 }

@@ -1,8 +1,8 @@
 import type { CSSProperties } from 'react'
 import { css } from 'styled-system/css'
-import { HABITS, type HabitId } from '../../lib/habits'
+import { type HabitId, shownHabit } from '../../lib/habits'
 
-type Size = 26 | 30 | 38 | 40 | 44 | 50 | 56 | 104
+type Size = 26 | 30 | 38 | 40 | 44 | 50 | 56 | 64 | 72 | 104
 
 // Corner radius, label size and outline icon size for each icon size, from the board.
 const SIZES: Record<Size, { radius: number; text: number; svg: number }> = {
@@ -13,6 +13,8 @@ const SIZES: Record<Size, { radius: number; text: number; svg: number }> = {
   44: { radius: 13, text: 17, svg: 25 },
   50: { radius: 15, text: 19, svg: 28 },
   56: { radius: 17, text: 21, svg: 32 },
+  64: { radius: 19, text: 24, svg: 36 },
+  72: { radius: 22, text: 27, svg: 40 },
   104: { radius: 31, text: 40, svg: 58 },
 }
 
@@ -32,7 +34,8 @@ const label = css({ fontWeight: 800, letterSpacing: '-.02em', lineHeight: 1.2 })
 
 /** A habit's colored square icon, like an app on a phone. */
 export function AppIcon({ habit, size = 44 }: { habit: HabitId; size?: Size }) {
-  const { color, glyph } = HABITS[habit]
+  // shownHabit, so Body weight shows kg if that's your unit.
+  const { color, glyph } = shownHabit(habit)
   const s = SIZES[size]
   const style = { '--habit': color, width: size, height: size, borderRadius: s.radius } as CSSProperties
 

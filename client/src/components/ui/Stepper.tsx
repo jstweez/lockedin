@@ -1,4 +1,4 @@
-import { css, cva } from 'styled-system/css'
+import { cva } from 'styled-system/css'
 
 // lg is the Log sheet, md is the smaller one in Edit entry.
 const stepper = cva({
@@ -31,7 +31,13 @@ const button = cva({
   },
 })
 
-const middle = css({ display: 'flex', flexDirection: 'column', alignItems: 'center' })
+const middle = cva({
+  base: { display: 'flex', alignItems: 'center' },
+  variants: {
+    // The caption under the number, or beside it on the same line, such as "5 days".
+    captionBeside: { false: { flexDirection: 'column' }, true: { alignItems: 'baseline', gap: '8px' } },
+  },
+})
 
 const number = cva({
   base: {
@@ -49,6 +55,7 @@ const caption = cva({
   base: { color: 'subtle', lineHeight: 1.2, whiteSpace: 'nowrap' },
   variants: {
     size: { lg: { marginTop: '4px', fontSize: '15px' }, md: { marginTop: '6px', fontSize: '13px' } },
+    captionBeside: { false: {}, true: { marginTop: 0, fontSize: '16px' } },
   },
 })
 
@@ -64,6 +71,10 @@ type StepperProps = {
   /** Read out for the buttons, such as "5 minutes" in "5 minutes less". */
   stepLabel?: string
   size?: 'lg' | 'md'
+  /** Puts the caption beside the number instead of under it. */
+  captionBeside?: boolean
+  /** Turns off the plus button, such as at 7 days a week. */
+  atMax?: boolean
   className?: string
 }
 
@@ -76,6 +87,8 @@ export function Stepper({
   atMin,
   stepLabel,
   size = 'lg',
+  captionBeside = false,
+  atMax,
   className,
 }: StepperProps) {
   return (
@@ -89,18 +102,19 @@ export function Stepper({
       >
         −
       </button>
-      <div className={middle} aria-live="polite">
+      <div className={middle({ captionBeside })} aria-live="polite">
         {/* Keyed by the value, so it plays the nudge again each time it changes. */}
         <span key={display} className={number({ size })}>
           {display}
         </span>
-        <span className={caption({ size })}>{captionText}</span>
+        <span className={caption({ size, captionBeside })}>{captionText}</span>
       </div>
       <button
         type="button"
         aria-label={stepLabel ? `${stepLabel} more` : 'More'}
         className={button({ size })}
         onClick={onMore}
+        disabled={atMax}
       >
         +
       </button>

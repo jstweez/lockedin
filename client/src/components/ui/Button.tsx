@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react'
 import { Link, type LinkProps } from 'react-router'
 import { css, cva, cx } from 'styled-system/css'
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'outline' | 'google' | 'github'
+export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'outline' | 'google' | 'github'
 
 const button = cva({
   base: {
@@ -45,6 +45,15 @@ const button = cva({
         color: 'text',
         fontSize: '16px',
         _hover: { background: 'rgb(255 255 255 / .12)' },
+      },
+      // Something that takes a thing away, such as Remove widget: red on a faint red fill.
+      danger: {
+        height: '50px',
+        borderRadius: '25px',
+        background: 'rgb(229 72 77 / .12)',
+        color: 'danger',
+        fontSize: '16px',
+        _hover: { background: 'rgb(229 72 77 / .18)' },
       },
       // A quiet choice with no fill until the mouse is over it, such as Log another.
       ghost: {
