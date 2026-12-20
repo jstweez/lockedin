@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { css } from 'styled-system/css'
+import { css, cx } from 'styled-system/css'
 import { formatShortDuration, formatTime, formatWhen } from '../../lib/dates'
 import { formatSaved, isTimed, shownHabit } from '../../lib/habits'
 import type { Entry } from '../../lib/entries'
@@ -7,15 +7,19 @@ import { AppIcon } from './AppIcon'
 import { ChevronRightIcon } from './icons'
 import { rise } from './motion'
 
+// The line is on the list item, not the button in it, so it stays still when the row is pressed.
+const item = css({
+  borderBottom: '1px solid rgb(255 255 255 / .06)',
+  // Lines go between rows only, so the last one in the list has none.
+  _last: { borderBottom: 'none' },
+})
+
 const row = css({
   display: 'flex',
   alignItems: 'center',
   gap: '12px',
   width: '100%',
   paddingBlock: '10px',
-  borderBottom: '1px solid rgb(255 255 255 / .06)',
-  // Lines go between rows only, so the last one in the list has none.
-  'li:last-child > &': { borderBottom: 'none' },
   textAlign: 'left',
   cursor: 'pointer',
   WebkitTapHighlightColor: 'transparent',
@@ -54,7 +58,7 @@ export function EntryRow({ entry, style, onClick, variant = 'today' }: EntryRowP
   if (variant === 'history') {
     const [day, clock] = splitWhen(entry.loggedAt)
     return (
-      <li className={rise} style={style}>
+      <li className={cx(rise, item)} style={style}>
         <button type="button" className={row} onClick={onClick}>
           <span className={text}>
             <span className={title}>
@@ -74,7 +78,7 @@ export function EntryRow({ entry, style, onClick, variant = 'today' }: EntryRowP
   }
 
   return (
-    <li className={rise} style={style}>
+    <li className={cx(rise, item)} style={style}>
       <button type="button" className={row} onClick={onClick}>
         <AppIcon habit={entry.habit} size={38} />
         <span className={text}>

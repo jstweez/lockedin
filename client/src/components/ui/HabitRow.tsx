@@ -1,19 +1,19 @@
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router'
-import { css } from 'styled-system/css'
+import { css, cx } from 'styled-system/css'
 import { type HabitId, shownHabit } from '../../lib/habits'
 import { AppIcon } from './AppIcon'
 import { ChevronRightIcon } from './icons'
 import { pressable, rise } from './motion'
 import { StreakPill } from './StreakPill'
 
+// A line between rows, but not above the first. It's on the list item, so it stays still when the row is pressed.
+const item = css({ '& + &': { borderTop: '1px solid rgb(255 255 255 / .06)' } })
 const row = css({
   display: 'flex',
   alignItems: 'center',
   gap: '12px',
   paddingBlock: '12px',
-  // A line between rows, but not above the first.
-  'li + li > &': { borderTop: '1px solid rgb(255 255 255 / .06)' },
 })
 const text = css({ flex: 1, minWidth: 0 })
 const nameStyle = css({ display: 'block', fontSize: '16px', fontWeight: 600, lineHeight: 1.25, whiteSpace: 'nowrap' })
@@ -33,7 +33,7 @@ type HabitRowProps = {
 /** A habit in a list: icon, name, a line about it and its streak. Tap it for the habit's page. Put rows in a <ul>. */
 export function HabitRow({ habit, detail, streak, to, style }: HabitRowProps) {
   return (
-    <li className={rise} style={style}>
+    <li className={cx(rise, item)} style={style}>
       <Link to={to} className={`${row} ${pressable}`}>
         <AppIcon habit={habit} size={40} />
         <span className={text}>

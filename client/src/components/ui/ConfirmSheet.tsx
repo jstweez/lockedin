@@ -1,18 +1,9 @@
 import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { css, cx } from 'styled-system/css'
+import { css } from 'styled-system/css'
+import { Backdrop } from './Backdrop'
 
 const SLIDE_OUT = 250 // milliseconds, the same as the closing transitions below
-
-const backdrop = css({
-  position: 'fixed',
-  inset: 0,
-  zIndex: 20,
-  background: 'rgb(0 0 0 / .35)',
-  animation: 'fadeIn .25s ease-out',
-  transition: 'opacity .25s',
-})
-const backdropLeaving = css({ opacity: 0 })
 
 const stack = css({
   position: 'fixed',
@@ -26,6 +17,8 @@ const stack = css({
   maxWidth: '410px',
   marginInline: 'auto',
   textAlign: 'center',
+  // Cuts the cards' shadows off at the edges of the app, 10px out, for computers.
+  clipPath: 'inset(-80px -10px)',
   // Slides up from below the screen, like the sheets.
   animation: 'cardIn .5s token(easings.sheet) backwards',
   transition: 'transform .25s cubic-bezier(.4, 0, 1, 1)',
@@ -96,7 +89,7 @@ export function ConfirmSheet({ title, message, confirmLabel, onConfirm, onCancel
 
   return createPortal(
     <>
-      <div className={cx(backdrop, leaving && backdropLeaving)} onClick={() => leave(onCancel)} aria-hidden />
+      <Backdrop color="rgb(0 0 0 / .35)" leaving={leaving} onClick={() => leave(onCancel)} />
       <div
         role="alertdialog"
         aria-modal

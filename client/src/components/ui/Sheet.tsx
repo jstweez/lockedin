@@ -11,6 +11,7 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { css, cx } from 'styled-system/css'
+import { Backdrop } from './Backdrop'
 import { SheetContext, type SheetControls } from './sheetContext'
 import { useLockScroll } from './useLockScroll'
 
@@ -18,16 +19,6 @@ import { useLockScroll } from './useLockScroll'
 const CLOSE_DISTANCE = 120
 const CLOSE_SPEED = 0.6 // pixels per millisecond
 const SLIDE_OUT = 300 // milliseconds, the same as the transition on the panel
-
-const backdrop = css({
-  position: 'fixed',
-  inset: 0,
-  zIndex: 20,
-  // The page behind fades back, as on the board.
-  background: 'rgb(16 17 19 / .7)',
-  animation: 'fadeIn .3s ease-out',
-  transition: 'opacity .3s',
-})
 
 const panel = css({
   position: 'fixed',
@@ -42,6 +33,8 @@ const panel = css({
   borderTopRadius: '32px',
   background: 'linear-gradient(180deg, #2a2c31, #222327)',
   boxShadow: 'inset 0 1px 0 rgb(255 255 255 / .12), 0 -20px 50px rgb(0 0 0 / .5)',
+  // The shadow shows above the sheet, but not beside the app on a computer.
+  clipPath: 'inset(-80px 0 0)',
   outline: 'none',
   // "backwards" lets go once it's in, so dragging can move the sheet.
   animation: 'sheetIn .5s token(easings.sheet) backwards',
@@ -183,7 +176,7 @@ export function Sheet({ label, top = 40, bottomSpace, header, children, onClose,
 
   return createPortal(
     <SheetContext value={controls}>
-      <div className={backdrop} style={{ opacity: closing ? 0 : 1 }} onClick={() => controls.close()} aria-hidden />
+      <Backdrop color="rgb(16 17 19 / .7)" leaving={closing} onClick={() => controls.close()} />
       <section
         ref={panelRef}
         role="dialog"
