@@ -6,8 +6,6 @@ import { EmptyToday } from '../components/today/EmptyToday'
 import { Button } from '../components/ui/Button'
 import { EntryRow } from '../components/ui/EntryRow'
 import { FloatingActionButton } from '../components/ui/FloatingActionButton'
-import { IconButton } from '../components/ui/IconButton'
-import { BellIcon } from '../components/ui/icons'
 import { rise } from '../components/ui/motion'
 import { SectionHeader } from '../components/ui/SectionHeader'
 import { StatRow } from '../components/ui/StatRow'
@@ -53,15 +51,7 @@ export function TodayPage() {
 
   return (
     <main>
-      <TopBar
-        title="Today"
-        subtitle={today}
-        action={
-          <IconButton label="To-do and reminders" dot={!isEmpty}>
-            <BellIcon />
-          </IconButton>
-        }
-      />
+      <TopBar title="Today" subtitle={today} />
 
       <StatRow
         className={`${rise} ${stats}`}
