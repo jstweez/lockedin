@@ -30,6 +30,11 @@ export const users = pgTable('users', {
   image: text('image'),
   // Picked after signing in for the first time, so it's empty until then. Always lowercase.
   username: text('username').unique(),
+  // How amounts and times are shown. Amounts are always saved in lb and mi, and converted for display.
+  weightUnit: text('weight_unit', { enum: ['lb', 'kg'] }).notNull().default('lb'),
+  distanceUnit: text('distance_unit', { enum: ['mi', 'km'] }).notNull().default('mi'),
+  weekStart: text('week_start', { enum: ['sun', 'mon'] }).notNull().default('mon'),
+  timeFormat: text('time_format', { enum: ['12h', '24h'] }).notNull().default('12h'),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 })
@@ -103,6 +108,12 @@ export const habits = pgTable(
     key: text('key').notNull(),
     // Where it sits in their list, from 0.
     position: integer('position').notNull().default(0),
+    // Removing a widget hides it instead of deleting the row, so its past entries stay in your history.
+    active: boolean('active').notNull().default(true),
+    // How many days a week you aim to hit it, from 1 to 7.
+    targetDays: integer('target_days').notNull().default(5),
+    // How much counts as hitting it on a day, in the habit's unit. Empty means the app's default for the habit.
+    targetAmount: doublePrecision('target_amount'),
     createdAt: createdAt(),
   },
   // Each person tracks a habit once.

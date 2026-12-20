@@ -1,11 +1,11 @@
-import { zValidator } from '@hono/zod-validator'
 import { and, desc, eq, gte, lt, max } from 'drizzle-orm'
 import { Hono } from 'hono'
-import { type ZodType, z } from 'zod'
+import { z } from 'zod'
 import { db } from '../db/index.js'
 import { entries, habits } from '../db/schema.js'
 import { HABIT_KEYS, type HabitKey } from '../habits.js'
 import { requireUser, type SignedIn } from '../middleware/requireUser.js'
+import { valid } from '../middleware/valid.js'
 
 // A little slack for a phone clock that runs slightly ahead of the server's.
 const CLOCK_SLACK = 5 * 60 * 1000
@@ -31,19 +31,13 @@ const entryChanges = z
   .partial()
   .refine((changes) => Object.keys(changes).length > 0, 'Nothing to change')
 
-const range = z.object({ from: z.coerce.date().optional(), to: z.coerce.date().optional() })
+const range = z.object({
+  from: z.coerce.date().optional(),
+  to: z.coerce.date().optional(),
+  // Only one habit's entries, such as on its detail page.
+  habit: z.enum(HABIT_KEYS).optional(),
+})
 const idParam = z.object({ id: z.uuid() })
-
-/** Checks part of the request, answering 400 with the first problem in plain words if it's wrong. */
-function valid<T extends ZodType, Target extends 'json' | 'query' | 'param'>(target: Target, schema: T) {
-  return zValidator(target, schema, (result, c) => {
-    if (!result.success) {
-      const issue = result.error.issues[0]
-      const field = issue.path.join('.')
-      return c.json({ error: field ? `${field}: ${issue.message}` : issue.message }, 400)
-    }
-  })
-}
 
 /** The columns the app sees, with the habit as its key rather than its row id. */
 const entryColumns = {
@@ -88,10 +82,10 @@ async function findEntry(userId: string, id: string) {
 export const entriesRoute = new Hono<SignedIn>()
   // Everything here is the signed-in person's own entries.
   .use(requireUser)
-  /** GET /api/entries?from=&to=: your entries, newest first, optionally between two times. */
+  /** GET /api/entries?from=&to=&habit=: your entries, newest first, optionally between two times or for one habit. */
   .get('/', valid('query', range), async (c) => {
     const userId = c.get('userId')
-    const { from, to } = c.req.valid('query')
+    const { from, to, habit } = c.req.valid('query')
     const list = await db
       .select(entryColumns)
       .from(entries)
@@ -101,6 +95,7 @@ export const entriesRoute = new Hono<SignedIn>()
           eq(entries.userId, userId),
           from && gte(entries.loggedAt, from),
           to && lt(entries.loggedAt, to),
+          habit && eq(habits.key, habit),
         ),
       )
       .orderBy(desc(entries.loggedAt))

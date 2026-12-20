@@ -15,6 +15,13 @@
       "when": 1797550424496,
       "tag": "0001_add_sign_in",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797729780827,
+      "tag": "0002_add_habit_targets_and_units",
+      "breakpoints": true
     }
   ]
 }
