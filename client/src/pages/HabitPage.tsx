@@ -17,7 +17,7 @@ import { SectionHeader } from '../components/ui/SectionHeader'
 import { StatRow } from '../components/ui/StatRow'
 import { StreakPill } from '../components/ui/StreakPill'
 import { TextButton } from '../components/ui/TextLink'
-import { formatDuration, formatShortDate, weekdayLetters } from '../lib/dates'
+import { formatDuration, formatShortDate, formatShortDuration, weekdayLetters } from '../lib/dates'
 import type { Entry } from '../lib/entries'
 import { heatmap, monthTotals, summarize, thisWeek } from '../lib/habitStats'
 import { formatDailyTarget, formatSaved, HABITS, type HabitId, isTimed, roundAmount, shownHabit, toShown } from '../lib/habits'
@@ -97,6 +97,7 @@ function HabitDetail({ habit }: { habit: HabitId }) {
       <StatRow
         className={`${rise} ${stats}`}
         dim={status !== 'ready' || summary.activeDays === 0}
+        fit
         stats={[
           { label: habit === 'weight' ? 'Latest' : 'Total', value: formatTotal(habit, summary.total) },
           { label: 'Daily avg', value: formatAverage(habit, summary.dailyAverage) },
@@ -142,7 +143,7 @@ function HabitDetail({ habit }: { habit: HabitId }) {
         </div>
         <MonthBars
           values={byMonth.map((value) => (timed ? value / 60 : toShown(habit, value)))}
-          format={(value) => String(value >= 10 ? Math.round(value) : roundAmount(value))}
+          format={(value) => String(roundShort(value))}
           currentMonth={now.getMonth()}
           color={info.color}
         />
@@ -187,17 +188,23 @@ function HabitDetail({ habit }: { habit: HabitId }) {
   )
 }
 
-/** Total time as whole hours once it's over an hour, such as "161 hrs", otherwise like "45 min" or "412 games". */
+/** One decimal while it's small, then whole numbers: 2.5, then 161. */
+function roundShort(value: number): number {
+  return value >= 10 ? Math.round(value) : Math.round(value * 10) / 10
+}
+
+/** Total time in hours once it's over an hour, such as "2.5 hrs" or "161 hrs", otherwise like "45 min" or "412 games". */
 function formatTotal(habit: HabitId, total: number): string {
   if (!isTimed(HABITS[habit])) return formatSaved(habit, roundAmount(total))
   if (total < 60) return formatDuration(Math.round(total))
-  const hours = Math.round(total / 60)
+  const hours = roundShort(total / 60)
   return `${hours} ${hours === 1 ? 'hr' : 'hrs'}`
 }
 
+/** A day's average, such as "1h 15m" or "12.5". The total next to it already says the unit. */
 function formatAverage(habit: HabitId, average: number): string {
-  if (isTimed(HABITS[habit])) return formatDuration(Math.round(average))
-  return formatSaved(habit, roundAmount(average))
+  if (isTimed(HABITS[habit])) return formatShortDuration(Math.round(average))
+  return String(toShown(habit, roundAmount(average)))
 }
 
 /** The title over the months chart, such as "Hours by month" or "Pages by month". */
