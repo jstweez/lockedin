@@ -11,15 +11,27 @@ import { PlusIcon, SettingsIcon } from '../ui/icons'
 import { Wordmark } from '../ui/Logo'
 import { pressable } from '../ui/motion'
 import { useLockScroll } from '../ui/useLockScroll'
-import { PAGES } from './pages'
+import { MORE_PAGES, PAGES } from './pages'
 
 const SLIDE_OUT = 300 // milliseconds, the same as the transition on the panel
 const CLOSE_DISTANCE = 80 // Swiping the sidebar left this far closes it.
 
-const backdrop = css({
+// On a computer, a tap anywhere beside the app's column closes the sidebar too.
+const outside = css({ position: 'fixed', inset: 0, zIndex: 20 })
+
+// The app's column: the whole screen on a phone, the middle of it on a computer. The sidebar stays inside it.
+const frame = css({
   position: 'fixed',
   inset: 0,
   zIndex: 20,
+  maxWidth: '430px',
+  marginInline: 'auto',
+  overflow: 'hidden',
+})
+
+const backdrop = css({
+  position: 'absolute',
+  inset: 0,
   background: 'rgb(8 9 11 / .45)',
   backdropFilter: 'blur(2px)',
   animation: 'fadeIn .3s ease-out',
@@ -27,13 +39,12 @@ const backdrop = css({
 })
 
 const panel = css({
-  position: 'fixed',
+  position: 'absolute',
   top: 0,
   bottom: 0,
   left: 0,
-  zIndex: 20,
   width: '310px',
-  maxWidth: 'calc(100vw - 48px)',
+  maxWidth: 'calc(100% - 48px)',
   display: 'flex',
   flexDirection: 'column',
   overflowY: 'auto',
@@ -161,72 +172,75 @@ export function Sidebar({ onClose }: { onClose: () => void }) {
 
   return createPortal(
     <>
-      <div className={backdrop} style={{ opacity: closing ? 0 : 1 }} onClick={close} aria-hidden />
-      <aside
-        ref={panelRef}
-        role="dialog"
-        aria-modal
-        aria-label="Menu"
-        tabIndex={-1}
-        className={panel}
-        style={{ transform, transition: dragging ? 'none' : undefined }}
-        onKeyDown={(event) => event.key === 'Escape' && close()}
-        onPointerDown={startDrag}
-        // Links would otherwise start the browser's own drag and cut the swipe short.
-        onDragStart={(event) => event.preventDefault()}
-        onClickCapture={(event) => {
-          // Letting go of a swipe on top of a link shouldn't also open it.
-          if (!dragged.current) return
-          event.preventDefault()
-          event.stopPropagation()
-          dragged.current = false
-        }}
-      >
-        <div className={logo}>
-          <Wordmark size="md" />
-        </div>
-
-        <Button
-          size="sm"
-          className={logButton}
-          onClick={() => {
-            close()
-            openLog()
+      <div className={outside} onClick={close} aria-hidden />
+      <div className={frame}>
+        <div className={backdrop} style={{ opacity: closing ? 0 : 1 }} onClick={close} aria-hidden />
+        <aside
+          ref={panelRef}
+          role="dialog"
+          aria-modal
+          aria-label="Menu"
+          tabIndex={-1}
+          className={panel}
+          style={{ transform, transition: dragging ? 'none' : undefined }}
+          onKeyDown={(event) => event.key === 'Escape' && close()}
+          onPointerDown={startDrag}
+          // Links would otherwise start the browser's own drag and cut the swipe short.
+          onDragStart={(event) => event.preventDefault()}
+          onClickCapture={(event) => {
+            // Letting go of a swipe on top of a link shouldn't also open it.
+            if (!dragged.current) return
+            event.preventDefault()
+            event.stopPropagation()
+            dragged.current = false
           }}
         >
-          <PlusIcon />
-          Log activity
-        </Button>
+          <div className={logo}>
+            <Wordmark size="md" />
+          </div>
 
-        <nav className={nav}>
-          {PAGES.map(({ to, label, icon: Icon }) => (
-            <NavLink key={to} to={to} className={cx(pressable, navLink)} onClick={close}>
-              <Icon />
-              {label}
-            </NavLink>
-          ))}
-        </nav>
-
-        <div className={footer}>
-          <Link to="/profile" className={cx(pressable, person)} onClick={close}>
-            <Avatar name={user.name} image={user.image} size={38} />
-            <span className={personText}>
-              <span className={personName}>{user.name}</span>
-              <span className={personHandle}>@{user.username}</span>
-            </span>
-          </Link>
-          <IconButton
-            label="Settings"
-            look="flat"
+          <Button
+            size="sm"
+            className={logButton}
             onClick={() => {
               close()
-              navigate('/settings')
+              openLog()
             }}
           >
-            <SettingsIcon />
-          </IconButton>
-        </div>
-      </aside>
+            <PlusIcon />
+            Log activity
+          </Button>
+
+          <nav className={nav}>
+            {[...PAGES, ...MORE_PAGES].map(({ to, label, icon: Icon }) => (
+              <NavLink key={to} to={to} className={cx(pressable, navLink)} onClick={close}>
+                <Icon size={22} />
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className={footer}>
+            <Link to="/profile" className={cx(pressable, person)} onClick={close}>
+              <Avatar name={user.name} image={user.image} size={38} />
+              <span className={personText}>
+                <span className={personName}>{user.name}</span>
+                <span className={personHandle}>@{user.username}</span>
+              </span>
+            </Link>
+            <IconButton
+              label="Settings"
+              look="flat"
+              onClick={() => {
+                close()
+                navigate('/settings')
+              }}
+            >
+              <SettingsIcon />
+            </IconButton>
+          </div>
+        </aside>
+      </div>
     </>,
     document.body,
   )
