@@ -1,4 +1,12 @@
 {
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "lockedin-.*jstweez\\.vercel\\.app" }],
+      "destination": "https://lockedin-three-gilt.vercel.app/$1",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     { "source": "/api/:path*", "destination": "https://lockedin-18iv.vercel.app/api/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
