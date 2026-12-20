@@ -38,7 +38,6 @@ const panel = css({
   display: 'flex',
   flexDirection: 'column',
   maxWidth: '430px',
-  maxHeight: 'calc(100dvh - 40px)',
   marginInline: 'auto',
   borderTopRadius: '32px',
   background: 'linear-gradient(180deg, #2a2c31, #222327)',
@@ -80,7 +79,10 @@ const contentScrolled = css({
 type SheetProps = {
   /** Read out by screen readers, such as "Log an activity". */
   label: string
-  /** Space between the top of the screen and the sheet. Leave it out to fit the sheet to what's in it. */
+  /**
+   * The least space to leave above the sheet. It's only as tall as what's in it, and once it
+   * reaches this, the rest scrolls.
+   */
   top?: number
   /** Space under the last thing in the sheet, above the home bar. */
   bottomSpace: number
@@ -94,7 +96,7 @@ type SheetProps = {
 }
 
 /** A panel that slides up over the page. Close it with Cancel, a tap outside or a swipe down. */
-export function Sheet({ label, top, bottomSpace, header, children, onClose, ref }: SheetProps) {
+export function Sheet({ label, top = 40, bottomSpace, header, children, onClose, ref }: SheetProps) {
   const [closing, setClosing] = useState(false)
   const [dragY, setDragY] = useState(0)
   const [dragging, setDragging] = useState(false)
@@ -189,7 +191,7 @@ export function Sheet({ label, top, bottomSpace, header, children, onClose, ref 
         aria-label={label}
         tabIndex={-1}
         className={panel}
-        style={{ top, transform, transition: dragging ? 'none' : undefined }}
+        style={{ maxHeight: `calc(100dvh - ${top}px)`, transform, transition: dragging ? 'none' : undefined }}
       >
         <div
           className={handle}
