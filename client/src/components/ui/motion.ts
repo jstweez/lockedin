@@ -6,8 +6,9 @@ import { css } from 'styled-system/css'
  * Rises into place when the page opens. Stagger with style={{ animationDelay }}.
  * "backwards" holds the start until it begins, then lets go once it's in, so the element's
  * own press and hover transforms still work afterwards. "both" would freeze them.
+ * PageStack sets --rise to none on a page you go back to.
  */
-export const rise = css({ animation: 'rise .6s token(easings.smooth) backwards' })
+export const rise = css({ animation: 'var(--rise, rise) .6s token(easings.smooth) backwards' })
 
 /**
  * Reacts to the mouse and to a tap: dims a little under the mouse, shrinks when pressed.

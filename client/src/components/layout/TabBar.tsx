@@ -1,14 +1,25 @@
-import { NavLink, useLocation } from 'react-router'
-import { css } from 'styled-system/css'
+import { NavLink } from 'react-router'
+import { css, cx } from 'styled-system/css'
 import { PAGES } from './pages'
+
+// The app's column at the size of the screen, so the bar stays inside it when it moves with a page.
+const frame = css({
+  position: 'fixed',
+  inset: 0,
+  zIndex: 5,
+  maxWidth: '430px',
+  marginInline: 'auto',
+  overflow: 'hidden',
+  pointerEvents: 'none',
+})
 
 const bar = css({
   layerStyle: 'glass',
-  position: 'fixed',
+  position: 'absolute',
   left: '40px',
   right: '40px',
   bottom: '22px',
-  zIndex: 5,
+  pointerEvents: 'auto',
   display: 'flex',
   alignItems: 'center',
   height: '66px',
@@ -73,24 +84,31 @@ const tab = css({
   },
 })
 
+type TabBarProps = {
+  /** The page it sits on. */
+  pathname: string
+  className?: string
+}
+
 /** The main pages, at the bottom of the screen. Hidden on other pages, such as Settings. */
-export function TabBar() {
-  const { pathname } = useLocation()
+export function TabBar({ pathname, className }: TabBarProps) {
   const current = PAGES.findIndex((item) => pathname.startsWith(item.to))
   if (current < 0) return null
 
   return (
-    <nav className={bar}>
-      <div className={track} style={{ transform: `translateX(${current * 100}%)` }}>
-        {/* A new key replays the glass animation each time the tab changes. */}
-        <div key={current} className={highlight} />
-      </div>
-      {PAGES.map(({ to, label, icon: Icon }) => (
-        <NavLink key={to} to={to} className={tab}>
-          <Icon />
-          {label}
-        </NavLink>
-      ))}
-    </nav>
+    <div className={frame}>
+      <nav className={cx(bar, className)}>
+        <div className={track} style={{ transform: `translateX(${current * 100}%)` }}>
+          {/* A new key replays the glass animation each time the tab changes. */}
+          <div key={current} className={highlight} />
+        </div>
+        {PAGES.map(({ to, label, icon: Icon }) => (
+          <NavLink key={to} to={to} className={tab}>
+            <Icon />
+            {label}
+          </NavLink>
+        ))}
+      </nav>
+    </div>
   )
 }

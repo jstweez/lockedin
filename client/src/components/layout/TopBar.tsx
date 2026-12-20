@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
+import { useNavigate } from 'react-router'
 import { css } from 'styled-system/css'
 import { useOpenMenu } from '../../lib/menu'
 import { IconButton } from '../ui/IconButton'
-import { MenuIcon } from '../ui/icons'
+import { ChevronLeftIcon, MenuIcon } from '../ui/icons'
 
 type TopBarProps = {
   title: string
@@ -10,6 +11,8 @@ type TopBarProps = {
   subtitle?: string
   /** Button for the right side, such as info. */
   action?: ReactNode
+  /** For a page inside another, such as Units in Settings: a back button to that page instead of the menu. */
+  backTo?: string
 }
 
 const bar = css({
@@ -54,13 +57,20 @@ const titleStyle = css({
 })
 
 /** Menu button, title and one action on a single row, the same on every page. */
-export function TopBar({ title, subtitle, action }: TopBarProps) {
+export function TopBar({ title, subtitle, action, backTo }: TopBarProps) {
   const openMenu = useOpenMenu()
+  const navigate = useNavigate()
   return (
     <header className={bar}>
-      <IconButton label="Open menu" onClick={openMenu}>
-        <MenuIcon />
-      </IconButton>
+      {backTo ? (
+        <IconButton label="Back" onClick={() => navigate(backTo)}>
+          <ChevronLeftIcon size={18} />
+        </IconButton>
+      ) : (
+        <IconButton label="Open menu" onClick={openMenu}>
+          <MenuIcon />
+        </IconButton>
+      )}
       <div className={text}>
         {subtitle && <p className={subtitleStyle}>{subtitle}</p>}
         <h1 className={titleStyle}>{title}</h1>

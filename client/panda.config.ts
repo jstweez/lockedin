@@ -89,6 +89,20 @@ export default defineConfig({
         sidebarIn: {
           from: { transform: 'translateX(-100%)' },
         },
+        // A settings page slides in from the right edge of the app's column, and back out to it.
+        pageIn: {
+          from: { transform: 'translateX(100%)' },
+        },
+        pageOut: {
+          to: { transform: 'translateX(100%)' },
+        },
+        // Meanwhile the page under it moves a third as far and dims, then comes back.
+        pagePushBack: {
+          to: { transform: 'translateX(max(-30vw, -129px))', filter: 'brightness(.6)' },
+        },
+        pagePullForward: {
+          from: { transform: 'translateX(max(-30vw, -129px))', filter: 'brightness(.6)' },
+        },
         // Like sheetIn, for a card that floats above the bottom edge: it starts fully off screen.
         cardIn: {
           from: { transform: 'translateY(calc(100% + 60px))' },
@@ -181,7 +195,8 @@ export default defineConfig({
 
   globalCss: {
     // Keeps room for the scrollbar, so pages don't shift sideways when a long one starts scrolling.
-    html: { scrollbarGutter: 'stable' },
+    // Nothing scrolls sideways, such as while a settings page slides in from off screen.
+    html: { scrollbarGutter: 'stable', overflowX: 'hidden' },
     body: {
       background: 'base',
       color: 'text',
