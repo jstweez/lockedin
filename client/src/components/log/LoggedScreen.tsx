@@ -3,8 +3,7 @@ import { createPortal } from 'react-dom'
 import { css, cx } from 'styled-system/css'
 import { addDays } from '../../lib/dates'
 import type { Entry } from '../../lib/entries'
-import { formatAmount, HABITS } from '../../lib/habits'
-import { HABIT_HISTORY } from '../../lib/mockData'
+import { formatSaved, HABITS } from '../../lib/habits'
 import { AppIcon } from '../ui/AppIcon'
 import { CheckIcon } from '../ui/icons'
 import { StreakFlame } from '../ui/StreakFlame'
@@ -132,19 +131,20 @@ type LoggedScreenProps = {
   /** The habit's streak before and after this entry. */
   streakBefore: number
   streakAfter: number
+  /** Days in a row up to yesterday, for the week of checks. */
+  beforeToday: number
   onDone: () => void
   onLogAnother: () => void
 }
 
 /** The celebration after logging: the habit, the amount, and the streak ticking up. */
-export function LoggedScreen({ entry, streakBefore, streakAfter, onDone, onLogAnother }: LoggedScreenProps) {
+export function LoggedScreen({ entry, streakBefore, streakAfter, beforeToday, onDone, onLogAnother }: LoggedScreenProps) {
   useLockScroll()
   const [pieces] = useState(makeConfetti)
   const [today] = useState(() => new Date())
   const habit = HABITS[entry.habit]
   const grew = streakAfter > streakBefore
-  // Days in a row before today; today counts once something is logged today.
-  const beforeToday = HABIT_HISTORY[entry.habit]?.streak ?? 0
+  // Today counts once something is logged today.
   const doneToday = streakAfter > beforeToday
   const [leaving, setLeaving] = useState(false)
   const isLeaving = useRef(false)
@@ -190,7 +190,7 @@ export function LoggedScreen({ entry, streakBefore, streakAfter, onDone, onLogAn
           </div>
           <h1 className={`${rise} ${title}`}>Logged</h1>
           <p className={`${rise} ${summary}`}>
-            <span className={amount}>+{formatAmount(habit, entry.amount)}</span> of {habit.name}
+            <span className={amount}>+{formatSaved(entry.habit, entry.amount)}</span> of {habit.name}
           </p>
 
           {streakAfter > 0 && (

@@ -13,10 +13,10 @@ import { SectionHeader } from '../components/ui/SectionHeader'
 import { StatRow } from '../components/ui/StatRow'
 import { StreakFlame } from '../components/ui/StreakFlame'
 import { formatDay, formatMinutes, isToday } from '../lib/dates'
-import { type Entry, useEntries } from '../lib/entries'
+import { type Entry, overallStreak, useEntries } from '../lib/entries'
 import { HABITS } from '../lib/habits'
 import { useOpenLog } from '../lib/log'
-import { STREAK_DAYS, TRACKED_HABITS } from '../lib/mockData'
+import { useUserHabits } from '../lib/userHabits'
 
 const stats = css({ marginTop: '6px', marginInline: '24px', animationDelay: '.05s' })
 const heading = css({ marginTop: '28px', marginInline: '24px', marginBottom: '4px', animationDelay: '.08s' })
@@ -30,7 +30,9 @@ const list = css({ marginInline: '24px', paddingBottom: '72px' })
 
 export function TodayPage() {
   const [today] = useState(() => formatDay(new Date()))
-  const { entries: allEntries, status, reload } = useEntries()
+  const { entries: allEntries, status: entriesStatus, reload: reloadEntries } = useEntries()
+  const { tracked, status: habitsStatus, reload: reloadHabits } = useUserHabits()
+  const status = bothLoaded(entriesStatus, habitsStatus)
   const openLog = useOpenLog()
   const [editing, setEditing] = useState<Entry | null>(null)
 
@@ -39,12 +41,13 @@ export function TodayPage() {
     .filter((entry) => isToday(entry.loggedAt))
     .sort((a, b) => b.loggedAt.getTime() - a.loggedAt.getTime())
   const isEmpty = entries.length === 0
-  const streak = isEmpty ? 0 : STREAK_DAYS
+  const streak = isEmpty ? 0 : overallStreak(allEntries)
 
   const focusMinutes = entries
     .filter((entry) => HABITS[entry.habit].focus && HABITS[entry.habit].unit.many === 'min')
     .reduce((total, entry) => total + entry.amount, 0)
-  const habitsDone = new Set(entries.map((entry) => entry.habit)).size
+  // Of the habits you track, how many have something logged today.
+  const habitsDone = new Set(entries.map((entry) => entry.habit).filter((habit) => tracked.includes(habit))).size
 
   const closeEdit = useCallback(() => setEditing(null), [])
 
@@ -70,7 +73,7 @@ export function TodayPage() {
             value: streak,
             icon: streak > 0 && <StreakFlame size={28} />,
           },
-          { label: 'Habits', value: `${habitsDone} of ${TRACKED_HABITS.length}` },
+          { label: 'Habits', value: `${habitsDone} of ${tracked.length}` },
         ]}
       />
 
@@ -78,12 +81,19 @@ export function TodayPage() {
         <div className={`${rise} ${problem}`}>
           <p className={problemTitle}>Couldn't load your entries</p>
           <p className={problemText}>Check that the server is running, then try again.</p>
-          <Button width="fit" className={retryButton} onClick={reload}>
+          <Button
+            width="fit"
+            className={retryButton}
+            onClick={() => {
+              if (entriesStatus === 'error') reloadEntries()
+              if (habitsStatus === 'error') reloadHabits()
+            }}
+          >
             Try again
           </Button>
         </div>
       ) : status === 'loading' ? null : isEmpty ? (
-        <EmptyToday habits={TRACKED_HABITS} onLog={openLog} />
+        <EmptyToday habits={tracked} onLog={openLog} />
       ) : (
         <>
           <SectionHeader className={`${rise} ${heading}`}>Logged today</SectionHeader>
@@ -104,4 +114,13 @@ export function TodayPage() {
       {editing && <EditEntrySheet key={editing.id} entry={editing} onClose={closeEdit} />}
     </main>
   )
+}
+
+type Status = 'loading' | 'ready' | 'error'
+
+/** Ready once both have loaded, or an error if either couldn't. */
+function bothLoaded(a: Status, b: Status): Status {
+  if (a === 'error' || b === 'error') return 'error'
+  if (a === 'loading' || b === 'loading') return 'loading'
+  return 'ready'
 }

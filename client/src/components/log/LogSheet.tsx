@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react'
 import { css } from 'styled-system/css'
-import { formatDuration, isToday } from '../../lib/dates'
-import { habitStreak, NOTE_LIMIT, type Entry, useEntries } from '../../lib/entries'
+import { formatDuration } from '../../lib/dates'
+import { habitStreak, lastLogged, NOTE_LIMIT, type Entry, useEntries } from '../../lib/entries'
 import { newId } from '../../lib/ids'
-import { amountSettings, formatAmount, HABITS, type HabitId, isTimed, roundAmount } from '../../lib/habits'
-import { HABIT_HISTORY, RECENT_HABITS } from '../../lib/mockData'
+import { amountSettings, formatAmount, type HabitId, isTimed, roundAmount, shownHabit, toSaved } from '../../lib/habits'
+import { useUserHabits } from '../../lib/userHabits'
 import { AppIcon } from '../ui/AppIcon'
 import { ChipGroup } from '../ui/ChipGroup'
 import { HabitPicker } from '../ui/HabitPicker'
@@ -84,40 +84,41 @@ type LogSheetProps = {
 /** Log an activity: pick a habit, how much, when, and an optional note. */
 export function LogSheet({ habit: startHabit, onLogged, onClose }: LogSheetProps) {
   const { entries } = useEntries()
-  const [habitId, setHabitId] = useState<HabitId>(startHabit ?? RECENT_HABITS[0])
+  const { tracked } = useUserHabits()
+  // Your habits, the ones logged most recently first. Fixed while the sheet is open, so they don't jump around.
+  const [habits] = useState(() => recentFirst(tracked, entries, startHabit))
+  const [habitId, setHabitId] = useState<HabitId>(startHabit ?? habits[0] ?? 'code')
   const [minutes, setMinutes] = useState(45)
-  const [count, setCount] = useState(() => amountSettings(HABITS[habitId]).start)
+  // In the unit you see, such as kg.
+  const [count, setCount] = useState(() => amountSettings(shownHabit(habitId)).start)
   const [when, setWhen] = useState<Date | null>(null) // null means right now
   const [openedAt] = useState(() => new Date())
   const [noteText, setNoteText] = useState('')
   const [pickingWhen, setPickingWhen] = useState(false)
   const sheetRef = useRef<SheetControls>(null)
 
-  const habit = HABITS[habitId]
+  const habit = shownHabit(habitId)
   const timed = isTimed(habit)
   const settings = amountSettings(habit)
   const amount = timed ? minutes : count
 
   const streak = habitStreak(entries, habitId)
-  const history = HABIT_HISTORY[habitId]
-  const lastToday = entries
-    .filter((entry) => entry.habit === habitId && isToday(entry.loggedAt))
-    .sort((a, b) => b.loggedAt.getTime() - a.loggedAt.getTime())[0]
-  let status = history?.last ? 'Not today yet' : 'Not started'
+  const lastTime = lastLogged(entries, habitId)
+  let status = lastTime ? 'Not today yet' : 'Not started'
   if (streak > 0) status = `${streak}-day streak`
-  let last = history?.last ? `Last: ${history.last}` : 'Nothing logged yet'
-  if (lastToday) last = `Last: ${formatAmount(habit, lastToday.amount)} today`
+  const last = lastTime ? `Last: ${lastTime}` : 'Nothing logged this week'
 
   function pickHabit(id: HabitId) {
     setHabitId(id)
-    setCount(amountSettings(HABITS[id]).start)
+    setCount(amountSettings(shownHabit(id)).start)
   }
 
   function log() {
     onLogged({
       id: newId(),
       habit: habitId,
-      amount,
+      // Saved in lb and mi, whatever unit you see.
+      amount: timed ? minutes : toSaved(habitId, count),
       note: noteText.trim() || undefined,
       loggedAt: when ?? new Date(),
     })
@@ -153,7 +154,7 @@ export function LogSheet({ habit: startHabit, onLogged, onClose }: LogSheetProps
       <SectionHeader variant="eyebrow" className={recentHeading}>
         Recent
       </SectionHeader>
-      <HabitPicker habits={RECENT_HABITS} selected={habitId} onSelect={pickHabit} />
+      <HabitPicker habits={habits} selected={habitId} onSelect={pickHabit} />
 
       <div className={`${divider} ${amountHeader}`}>
         <SectionHeader variant="eyebrow">Amount</SectionHeader>
@@ -240,4 +241,15 @@ export function LogSheet({ habit: startHabit, onLogged, onClose }: LogSheetProps
       )}
     </Sheet>
   )
+}
+
+/** The habits you track, the ones logged most recently first, then the rest in your order. */
+function recentFirst(tracked: HabitId[], entries: Entry[], start?: HabitId): HabitId[] {
+  const lastLogged = new Map<HabitId, number>()
+  for (const entry of entries) {
+    lastLogged.set(entry.habit, Math.max(lastLogged.get(entry.habit) ?? 0, entry.loggedAt.getTime()))
+  }
+  const sorted = [...tracked].sort((a, b) => (lastLogged.get(b) ?? 0) - (lastLogged.get(a) ?? 0))
+  // Opened from a habit you don't track anymore, such as its page: it's still there to log.
+  return start && !sorted.includes(start) ? [start, ...sorted] : sorted
 }

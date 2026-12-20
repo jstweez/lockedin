@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { css } from 'styled-system/css'
 import { formatShortDuration, formatWhenInSentence, isToday } from '../../lib/dates'
 import { habitStreak, NOTE_LIMIT, type Entry, useEntries } from '../../lib/entries'
-import { amountSettings, formatAmount, HABITS, isTimed, roundAmount } from '../../lib/habits'
+import { amountSettings, formatSaved, isTimed, roundAmount, shownHabit, toSaved, toShown } from '../../lib/habits'
 import { AppIcon } from '../ui/AppIcon'
 import { ConfirmSheet } from '../ui/ConfirmSheet'
 import { SectionHeader } from '../ui/SectionHeader'
@@ -49,19 +49,22 @@ type EditEntrySheetProps = {
 export function EditEntrySheet({ entry, onClose }: EditEntrySheetProps) {
   const { entries, updateEntry, deleteEntry } = useEntries()
   const sheetRef = useRef<SheetControls>(null)
-  const [amount, setAmount] = useState(entry.amount)
+  // In the unit you see, such as kg.
+  const [amount, setAmount] = useState(() => toShown(entry.habit, entry.amount))
   const [when, setWhen] = useState(entry.loggedAt)
   const [noteText, setNoteText] = useState(entry.note ?? '')
   const [pickingWhen, setPickingWhen] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
 
-  const habit = HABITS[entry.habit]
+  const habit = shownHabit(entry.habit)
   const timed = isTimed(habit)
   const settings = amountSettings(habit)
   const step = timed ? MINUTE_STEP : settings.step
 
   function save() {
-    updateEntry({ ...entry, amount, loggedAt: when, note: noteText.trim() || undefined })
+    // Unchanged amounts keep their exact saved value, so opening and saving doesn't round them.
+    const saved = amount === toShown(entry.habit, entry.amount) ? entry.amount : toSaved(entry.habit, amount)
+    updateEntry({ ...entry, amount: saved, loggedAt: when, note: noteText.trim() || undefined })
     sheetRef.current?.close()
   }
 
@@ -133,7 +136,7 @@ export function EditEntrySheet({ entry, onClose }: EditEntrySheetProps) {
       {confirmingDelete && (
         <ConfirmSheet
           title="Delete this entry?"
-          message={`+${formatAmount(habit, entry.amount)} of ${habit.name}, ${formatWhenInSentence(entry.loggedAt)}.${streakLoss(entries, entry)}`}
+          message={`+${formatSaved(entry.habit, entry.amount)} of ${habit.name}, ${formatWhenInSentence(entry.loggedAt)}.${streakLoss(entries, entry)}`}
           confirmLabel="Delete entry"
           onConfirm={remove}
           onCancel={() => setConfirmingDelete(false)}
