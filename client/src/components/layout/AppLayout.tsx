@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { EntriesProvider } from '../../lib/EntriesProvider'
+import { useRememberPages } from '../../lib/goBack'
 import { HabitsProvider } from '../../lib/HabitsProvider'
 import { MenuContext } from '../../lib/menu'
 import { SettingsProvider } from '../../lib/SettingsProvider'
@@ -10,6 +11,7 @@ import { Sidebar } from './Sidebar'
 /** Wraps every signed-in page. PageStack shows the current one. */
 export function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
+  useRememberPages()
   const openMenu = useCallback(() => setMenuOpen(true), [])
 
   return (

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { useNavigate } from 'react-router'
 import { css } from 'styled-system/css'
+import { useGoBack } from '../../lib/goBack'
 import { useOpenMenu } from '../../lib/menu'
 import { IconButton } from '../ui/IconButton'
 import { ChevronLeftIcon, MenuIcon } from '../ui/icons'
@@ -59,11 +59,11 @@ const titleStyle = css({
 /** Menu button, title and one action on a single row, the same on every page. */
 export function TopBar({ title, subtitle, action, backTo }: TopBarProps) {
   const openMenu = useOpenMenu()
-  const navigate = useNavigate()
+  const goBack = useGoBack()
   return (
     <header className={bar}>
       {backTo ? (
-        <IconButton label="Back" onClick={() => navigate(backTo)}>
+        <IconButton label="Back" onClick={() => goBack(backTo)}>
           <ChevronLeftIcon size={18} />
         </IconButton>
       ) : (

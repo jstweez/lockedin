@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router'
+import { Navigate, useParams } from 'react-router'
 import { css } from 'styled-system/css'
 import { TargetSheet } from '../components/habits/TargetSheet'
 import { TopBar } from '../components/layout/TopBar'
@@ -10,6 +10,7 @@ import { ListRow } from '../components/ui/ListRow'
 import { MiniStepper } from '../components/ui/MiniStepper'
 import { SectionHeader } from '../components/ui/SectionHeader'
 import { habitStreak, useEntries } from '../lib/entries'
+import { useGoBack } from '../lib/goBack'
 import { formatTargetAmount, HABITS, type HabitId, shownHabit, TARGETS } from '../lib/habits'
 import { targetAmount, useUserHabits } from '../lib/userHabits'
 
@@ -29,7 +30,7 @@ export function WidgetPage() {
 }
 
 function WidgetSettings({ habit }: { habit: HabitId }) {
-  const navigate = useNavigate()
+  const goBack = useGoBack()
   const { entries } = useEntries()
   const { settingsFor, save } = useUserHabits()
   const [editingTarget, setEditingTarget] = useState(false)
@@ -104,7 +105,7 @@ function WidgetSettings({ habit }: { habit: HabitId }) {
           confirmLabel="Remove widget"
           onConfirm={() => {
             save(habit, { active: false })
-            navigate('/settings/widgets')
+            goBack('/settings/widgets')
           }}
           onCancel={() => setConfirmingRemove(false)}
         />
