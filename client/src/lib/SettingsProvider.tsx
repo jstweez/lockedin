@@ -5,6 +5,7 @@ import { applySettings, DEFAULT_SETTINGS, type Settings, SettingsContext, type S
 /** Loads your settings from the server and saves every change back to it. */
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS)
+  const [ready, setReady] = useState(false)
   // Saves run one after another, so the server ends up with the last change.
   const saving = useRef<Promise<unknown>>(Promise.resolve())
 
@@ -14,12 +15,16 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    api<Settings>('/settings').then(show, (error: unknown) => console.error('Loading settings failed:', error))
+    api<Settings>('/settings')
+      .then(show, (error: unknown) => console.error('Loading settings failed:', error))
+      // If they didn't load, the defaults are better than no page at all.
+      .finally(() => setReady(true))
   }, [show])
 
   const value = useMemo<SettingsState>(
     () => ({
       settings,
+      ready,
       update: (changes) => {
         show({ ...settings, ...changes })
         saving.current = saving.current
@@ -30,7 +35,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
           })
       },
     }),
-    [settings, show],
+    [settings, ready, show],
   )
 
   return <SettingsContext value={value}>{children}</SettingsContext>

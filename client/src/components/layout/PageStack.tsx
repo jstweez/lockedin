@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useLayoutEffect, useState } from 'react'
 import { useLocation, useOutlet } from 'react-router'
 import { css, cx } from 'styled-system/css'
+import { useSettings } from '../../lib/settings'
 import { TabBar } from './TabBar'
 
 // Milliseconds: the length of the animations below, plus a little so they always finish.
@@ -48,6 +49,7 @@ function depth(pathname: string): number {
 export function PageStack() {
   const { pathname } = useLocation()
   const outlet = useOutlet()
+  const { ready } = useSettings()
   const [shown, setShown] = useState<Shown>({ pathname, outlet, move: 'none' })
 
   if (shown.pathname !== pathname) {
@@ -75,6 +77,9 @@ export function PageStack() {
     const timer = setTimeout(() => setShown((now) => ({ ...now, leaving: undefined })), reduced ? 0 : SLIDE)
     return () => clearTimeout(timer)
   }, [leaving])
+
+  // Nothing yet, rather than amounts and times in the wrong units.
+  if (!ready) return null
 
   const goingForward = leaving && move === 'forward'
   const goingBack = leaving && move === 'back'

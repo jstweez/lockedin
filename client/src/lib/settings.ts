@@ -24,6 +24,8 @@ export function applySettings(settings: Settings) {
 
 export type SettingsState = {
   settings: Settings
+  /** Whether your settings are in yet. Until then, pages would show the defaults, such as lb for someone on kg. */
+  ready: boolean
   /** Saves a change straight away. */
   update: (changes: Partial<Settings>) => void
 }
