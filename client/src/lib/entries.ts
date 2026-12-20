@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import { addDays, daysAgo, formatTime, isToday, startOfDay } from './dates'
+import { daysAgo, formatTime } from './dates'
 import { currentStreak, dayTotals } from './habitStats'
 import { formatSaved, type HabitId } from './habits'
 
@@ -42,12 +42,6 @@ export function useEntries(): Entries {
  */
 export function habitStreak(entries: Entry[], habit: HabitId): number {
   return currentStreak(dayTotals(habit, entries.filter((entry) => entry.habit === habit)))
-}
-
-/** The same, up to yesterday: the streak before anything logged today. */
-export function streakBeforeToday(entries: Entry[], habit: HabitId): number {
-  const earlier = entries.filter((entry) => entry.habit === habit && !isToday(entry.loggedAt))
-  return currentStreak(dayTotals(habit, earlier), addDays(startOfDay(new Date()), -1))
 }
 
 /** Days in a row with anything logged, counting today once something is logged today. */

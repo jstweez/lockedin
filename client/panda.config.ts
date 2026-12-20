@@ -85,10 +85,6 @@ export default defineConfig({
         sheetIn: {
           from: { transform: 'translateY(100%)' },
         },
-        // The sidebar slides in from the left.
-        sidebarIn: {
-          from: { transform: 'translateX(-100%)' },
-        },
         // A settings page slides in from the right edge of the app's column, and back out to it.
         pageIn: {
           from: { transform: 'translateX(100%)' },

@@ -13,7 +13,9 @@ import { pressable } from '../ui/motion'
 import { useLockScroll } from '../ui/useLockScroll'
 import { MORE_PAGES, PAGES } from './pages'
 
-const SLIDE_OUT = 300 // milliseconds, the same as the transition on the panel
+const SLIDE_OUT = 200 // milliseconds. Leaving is a little quicker than coming in.
+// Far enough that its shadow is gone too, so nothing pops in or out. The same as _starting below.
+const OFF_SCREEN = 'translateX(calc(-100% - 60px))'
 const CLOSE_DISTANCE = 80 // Swiping the sidebar left this far closes it.
 
 // On a computer, a tap anywhere beside the app's column closes the sidebar too.
@@ -33,9 +35,8 @@ const backdrop = css({
   position: 'absolute',
   inset: 0,
   background: 'rgb(8 9 11 / .45)',
-  backdropFilter: 'blur(2px)',
-  animation: 'fadeIn .3s ease-out',
-  transition: 'opacity .3s',
+  transition: 'opacity .2s ease-out',
+  _starting: { opacity: 0 },
 })
 
 const panel = css({
@@ -53,14 +54,16 @@ const panel = css({
   paddingBottom: 'calc(26px + env(safe-area-inset-bottom))',
   borderRightRadius: '28px',
   background: '#232428',
-  boxShadow: 'inset -1px 0 0 rgb(255 255 255 / .06), 24px 0 60px rgb(0 0 0 / .5)',
+  boxShadow: 'inset -1px 0 0 rgb(255 255 255 / .06), 12px 0 40px rgb(0 0 0 / .45)',
   outline: 'none',
   // Up and down still scrolls on a phone. Sideways is the swipe to close.
   touchAction: 'pan-y',
   userSelect: 'none',
-  // "backwards" lets go once it's in, so a swipe can move the panel.
-  animation: 'sidebarIn .38s token(easings.smooth) backwards',
-  transition: 'transform .3s token(easings.sheet)',
+  // Slides in from off screen. A transition rather than an animation, so closing it halfway in
+  // turns it around from where it is.
+  transition: 'transform .28s token(easings.sheet)',
+  _starting: { transform: 'translateX(calc(-100% - 60px))' },
+  willChange: 'transform',
 })
 
 const logo = css({ height: '44px', flexShrink: 0, display: 'flex', alignItems: 'center', paddingInline: '10px' })
@@ -166,15 +169,19 @@ export function Sidebar({ onClose }: { onClose: () => void }) {
     window.addEventListener('pointercancel', end)
   }
 
+  let transition: string | undefined
+  if (dragging) transition = 'none'
+  else if (closing) transition = `transform ${SLIDE_OUT}ms ease-out`
+
   let transform: string | undefined
-  if (closing) transform = 'translateX(-100%)'
+  if (closing) transform = OFF_SCREEN
   else if (dragX > 0) transform = `translateX(${-dragX}px)`
 
   return createPortal(
     <>
       <div className={outside} onClick={close} aria-hidden />
       <div className={frame}>
-        <div className={backdrop} style={{ opacity: closing ? 0 : 1 }} onClick={close} aria-hidden />
+        <div className={backdrop} style={{ opacity: closing ? 0 : undefined }} onClick={close} aria-hidden />
         <aside
           ref={panelRef}
           role="dialog"
@@ -182,7 +189,7 @@ export function Sidebar({ onClose }: { onClose: () => void }) {
           aria-label="Menu"
           tabIndex={-1}
           className={panel}
-          style={{ transform, transition: dragging ? 'none' : undefined }}
+          style={{ transform, transition }}
           onKeyDown={(event) => event.key === 'Escape' && close()}
           onPointerDown={startDrag}
           // Links would otherwise start the browser's own drag and cut the swipe short.

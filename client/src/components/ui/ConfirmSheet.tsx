@@ -9,7 +9,8 @@ const stack = css({
   position: 'fixed',
   left: '10px',
   right: '10px',
-  bottom: 'calc(30px + env(safe-area-inset-bottom))',
+  // The same gap below as on the sides, unless the phone needs more for its home bar.
+  bottom: 'max(10px, env(safe-area-inset-bottom))',
   zIndex: 20,
   display: 'flex',
   flexDirection: 'column',

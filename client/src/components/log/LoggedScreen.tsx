@@ -1,7 +1,7 @@
 import { type CSSProperties, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { css, cx } from 'styled-system/css'
-import { addDays } from '../../lib/dates'
+import { addDays, dayKey, startOfWeek, weekdayLetters } from '../../lib/dates'
 import type { Entry } from '../../lib/entries'
 import { formatSaved, HABITS } from '../../lib/habits'
 import { AppIcon } from '../ui/AppIcon'
@@ -103,17 +103,17 @@ const streakLabel = css({ color: 'soft', fontSize: '17px', fontWeight: 600, line
 
 const week = css({ display: 'flex', gap: '12px', marginTop: '22px', animationDelay: '.7s' })
 const dayCol = css({ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' })
-const dot = css({
+const dot = css({ width: '30px', height: '30px', borderRadius: '15px', background: 'rgb(255 255 255 / .07)' })
+const check = css({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  width: '30px',
-  height: '30px',
-  borderRadius: '15px',
-  background: 'rgb(255 255 255 / .07)',
+  width: '100%',
+  height: '100%',
+  borderRadius: 'inherit',
   color: 'white',
 })
-const dotJustDone = css({ animation: 'pop .5s 1.1s cubic-bezier(.2, .8, .2, 1.4) both' })
+const checkJustDone = css({ animation: 'pop .5s 1.1s cubic-bezier(.2, .8, .2, 1.4) both' })
 const dayLetter = css({ color: 'muted', fontSize: '11px', fontWeight: 600, lineHeight: 1.2 })
 
 const footer = css({
@@ -131,21 +131,19 @@ type LoggedScreenProps = {
   /** The habit's streak before and after this entry. */
   streakBefore: number
   streakAfter: number
-  /** Days in a row up to yesterday, for the week of checks. */
-  beforeToday: number
+  /** The days the habit was already logged on, by dayKey, for the week of checks. */
+  loggedBefore: Set<string>
   onDone: () => void
   onLogAnother: () => void
 }
 
 /** The celebration after logging: the habit, the amount, and the streak ticking up. */
-export function LoggedScreen({ entry, streakBefore, streakAfter, beforeToday, onDone, onLogAnother }: LoggedScreenProps) {
+export function LoggedScreen({ entry, streakBefore, streakAfter, loggedBefore, onDone, onLogAnother }: LoggedScreenProps) {
   useLockScroll()
   const [pieces] = useState(makeConfetti)
   const [today] = useState(() => new Date())
   const habit = HABITS[entry.habit]
   const grew = streakAfter > streakBefore
-  // Today counts once something is logged today.
-  const doneToday = streakAfter > beforeToday
   const [leaving, setLeaving] = useState(false)
   const isLeaving = useRef(false)
 
@@ -210,28 +208,29 @@ export function LoggedScreen({ entry, streakBefore, streakAfter, beforeToday, on
                 <span className={streakLabel}>day streak</span>
               </div>
 
-              {/* The three days before today, today, and the three after. */}
+              {/* This week, from the first day picked in Units, so today sits where it falls in the week. */}
               <div className={`${rise} ${week}`}>
-                {[-3, -2, -1, 0, 1, 2, 3].map((offset) => {
-                  const done = offset < 0 ? -offset <= beforeToday : offset === 0 && doneToday
-                  const isNew = offset === 0 && grew
+                {weekdayLetters().map((letter, i) => {
+                  const day = dayKey(addDays(startOfWeek(today), i))
+                  const isNew = day === dayKey(entry.loggedAt) && !loggedBefore.has(day)
                   return (
-                    <div key={offset} className={dayCol}>
-                      <span
-                        className={isNew ? `${dot} ${dotJustDone}` : dot}
-                        style={
-                          done
-                            ? {
-                                background: habit.color,
-                                boxShadow: isNew ? `0 0 0 4px color-mix(in srgb, ${habit.color} 25%, transparent)` : undefined,
-                              }
-                            : undefined
-                        }
-                      >
-                        {done && <CheckIcon />}
+                    <div key={day} className={dayCol}>
+                      {/* The empty circle is there from the start, and the check lands in it. */}
+                      <span className={dot}>
+                        {(isNew || loggedBefore.has(day)) && (
+                          <span
+                            className={cx(check, isNew && checkJustDone)}
+                            style={{
+                              background: habit.color,
+                              boxShadow: isNew ? `0 0 0 4px color-mix(in srgb, ${habit.color} 25%, transparent)` : undefined,
+                            }}
+                          >
+                            <CheckIcon />
+                          </span>
+                        )}
                       </span>
-                      <span className={dayLetter} style={offset === 0 ? { color: 'white' } : undefined}>
-                        {addDays(today, offset).toLocaleDateString('en-US', { weekday: 'narrow' })}
+                      <span className={dayLetter} style={day === dayKey(today) ? { color: 'white' } : undefined}>
+                        {letter}
                       </span>
                     </div>
                   )
