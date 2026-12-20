@@ -81,10 +81,6 @@ export default defineConfig({
         fadeIn: {
           from: { opacity: '0' },
         },
-        // A sheet slides up from the bottom of the screen.
-        sheetIn: {
-          from: { transform: 'translateY(100%)' },
-        },
         // A settings page slides in from the right edge of the app's column, and back out to it.
         pageIn: {
           from: { transform: 'translateX(100%)' },
@@ -98,10 +94,6 @@ export default defineConfig({
         },
         pagePullForward: {
           from: { transform: 'translateX(max(-30vw, -129px))', filter: 'brightness(.6)' },
-        },
-        // Like sheetIn, for a card that floats above the bottom edge: it starts fully off screen.
-        cardIn: {
-          from: { transform: 'translateY(calc(100% + 60px))' },
         },
         // Confetti on the Logged screen. Each piece sets its own --x drift and --r spin.
         fall: {

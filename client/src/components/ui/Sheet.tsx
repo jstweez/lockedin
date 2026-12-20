@@ -14,11 +14,11 @@ import { css, cx } from 'styled-system/css'
 import { Backdrop } from './Backdrop'
 import { SheetContext, type SheetControls } from './sheetContext'
 import { useLockScroll } from './useLockScroll'
+import { useSlideUp } from './useSlideUp'
 
 // Dragging the top of the sheet down this far, or flicking it, closes it.
 const CLOSE_DISTANCE = 120
 const CLOSE_SPEED = 0.6 // pixels per millisecond
-const SLIDE_OUT = 300 // milliseconds, the same as the transition on the panel
 
 const panel = css({
   position: 'fixed',
@@ -36,9 +36,6 @@ const panel = css({
   // The shadow shows above the sheet, but not beside the app on a computer.
   clipPath: 'inset(-80px 0 0)',
   outline: 'none',
-  // "backwards" lets go once it's in, so dragging can move the sheet.
-  animation: 'sheetIn .5s token(easings.sheet) backwards',
-  transition: 'transform .3s token(easings.sheet)',
 })
 
 // The grabber and the bar under it. Dragging here pulls the sheet down.
@@ -69,6 +66,19 @@ const contentScrolled = css({
   maskImage: 'linear-gradient(to bottom, transparent, black 32px)',
 })
 
+// With a footer, it fades out above that too.
+const contentOverFooter = css({
+  paddingBottom: '28px',
+  maskImage: 'linear-gradient(to top, transparent, black 28px)',
+})
+const contentScrolledOverFooter = css({
+  paddingBottom: '28px',
+  maskImage: 'linear-gradient(to bottom, transparent, black 32px, black calc(100% - 28px), transparent)',
+})
+
+// A button that stays put under the content, such as Got it.
+const footerStyle = css({ flexShrink: 0, display: 'flex', flexDirection: 'column', paddingInline: '20px' })
+
 type SheetProps = {
   /** Read out by screen readers, such as "Log an activity". */
   label: string
@@ -81,6 +91,8 @@ type SheetProps = {
   bottomSpace: number
   /** Usually a SheetBar: stays put while the rest scrolls. */
   header?: ReactNode
+  /** A button at the bottom that stays put while the rest scrolls. */
+  footer?: ReactNode
   children: ReactNode
   /** Runs once the sheet has slid away. */
   onClose: () => void
@@ -89,12 +101,11 @@ type SheetProps = {
 }
 
 /** A panel that slides up over the page. Close it with Cancel, a tap outside or a swipe down. */
-export function Sheet({ label, top = 40, bottomSpace, header, children, onClose, ref }: SheetProps) {
-  const [closing, setClosing] = useState(false)
+export function Sheet({ label, top = 40, bottomSpace, header, footer, children, onClose, ref }: SheetProps) {
+  const slide = useSlideUp()
   const [dragY, setDragY] = useState(0)
   const [dragging, setDragging] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const isClosing = useRef(false)
   const dragged = useRef(false)
   const panelRef = useRef<HTMLElement>(null)
 
@@ -105,26 +116,16 @@ export function Sheet({ label, top = 40, bottomSpace, header, children, onClose,
     panelRef.current?.focus()
   }, [])
 
+  const { close } = slide
   const controls = useMemo<SheetControls>(
     () => ({
-      close: (then?: () => void) => {
-        // Already on its way out, such as a tap outside right after Save.
-        if (isClosing.current) return
-        isClosing.current = true
-        setClosing(true)
-        // A timer rather than transitionend, which never fires with reduced motion
-        // turned on, or while the app is in the background.
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        setTimeout(
-          () => {
-            onClose()
-            then?.()
-          },
-          reduced ? 0 : SLIDE_OUT,
-        )
-      },
+      close: (then?: () => void) =>
+        close(() => {
+          onClose()
+          then?.()
+        }),
     }),
-    [onClose],
+    [close, onClose],
   )
   useImperativeHandle(ref, () => controls, [controls])
 
@@ -170,21 +171,26 @@ export function Sheet({ label, top = 40, bottomSpace, header, children, onClose,
     dragged.current = false
   }
 
-  let transform: string | undefined
-  if (closing) transform = 'translateY(100%)'
-  else if (dragY > 0) transform = `translateY(${dragY}px)`
+  // Under the last thing in the sheet, which is the footer if it has one.
+  const spaceBelow = { paddingBottom: `calc(${bottomSpace}px + env(safe-area-inset-bottom))` }
+
+  let fade = scrolled ? contentScrolled : ''
+  if (footer) fade = scrolled ? contentScrolledOverFooter : contentOverFooter
+
+  // Follows the finger while it's dragged, and slides away from there.
+  const drag = { transform: dragY > 0 ? `translateY(${dragY}px)` : undefined, transition: dragging ? 'none' : undefined }
 
   return createPortal(
     <SheetContext value={controls}>
-      <Backdrop color="rgb(16 17 19 / .7)" leaving={closing} onClick={() => controls.close()} />
+      <Backdrop color="rgb(16 17 19 / .7)" leaving={slide.closing} onClick={() => controls.close()} />
       <section
         ref={panelRef}
         role="dialog"
         aria-modal
         aria-label={label}
         tabIndex={-1}
-        className={panel}
-        style={{ maxHeight: `calc(100dvh - ${top}px)`, transform, transition: dragging ? 'none' : undefined }}
+        className={cx(panel, slide.className)}
+        style={{ maxHeight: `calc(100dvh - ${top}px)`, ...drag, ...slide.style }}
       >
         <div
           className={handle}
@@ -195,12 +201,17 @@ export function Sheet({ label, top = 40, bottomSpace, header, children, onClose,
           {header}
         </div>
         <div
-          className={cx(content, scrolled && contentScrolled)}
-          style={{ paddingBottom: `calc(${bottomSpace}px + env(safe-area-inset-bottom))` }}
+          className={cx(content, fade)}
+          style={footer ? undefined : spaceBelow}
           onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 0)}
         >
           {children}
         </div>
+        {footer && (
+          <div className={footerStyle} style={spaceBelow}>
+            {footer}
+          </div>
+        )}
       </section>
     </SheetContext>,
     document.body,

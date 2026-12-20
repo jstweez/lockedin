@@ -1,9 +1,7 @@
-import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { css } from 'styled-system/css'
+import { css, cx } from 'styled-system/css'
 import { Backdrop } from './Backdrop'
-
-const SLIDE_OUT = 250 // milliseconds, the same as the closing transitions below
+import { useSlideUp } from './useSlideUp'
 
 const stack = css({
   position: 'fixed',
@@ -20,9 +18,6 @@ const stack = css({
   textAlign: 'center',
   // Cuts the cards' shadows off at the edges of the app, 10px out, for computers.
   clipPath: 'inset(-80px -10px)',
-  // Slides up from below the screen, like the sheets.
-  animation: 'cardIn .5s token(easings.sheet) backwards',
-  transition: 'transform .25s cubic-bezier(.4, 0, 1, 1)',
 })
 
 const card = css({
@@ -76,39 +71,28 @@ type ConfirmSheetProps = {
 
 /** Asks before doing something that can't be undone, with the choices at the bottom of the screen. */
 export function ConfirmSheet({ title, message, confirmLabel, onConfirm, onCancel }: ConfirmSheetProps) {
-  const [leaving, setLeaving] = useState(false)
-  const isLeaving = useRef(false)
-
-  // Slides the card back down and fades the backdrop, then runs the choice.
-  function leave(then: () => void) {
-    if (isLeaving.current) return
-    isLeaving.current = true
-    setLeaving(true)
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    setTimeout(then, reduced ? 0 : SLIDE_OUT)
-  }
+  const { closing, close, className, style } = useSlideUp()
 
   return createPortal(
     <>
-      <Backdrop color="rgb(0 0 0 / .35)" leaving={leaving} onClick={() => leave(onCancel)} />
+      <Backdrop color="rgb(0 0 0 / .35)" leaving={closing} onClick={() => close(onCancel)} />
       <div
         role="alertdialog"
         aria-modal
         aria-label={title}
-        className={stack}
-        // Inline, so it wins over the slide-in animation's end state.
-        style={leaving ? { transform: 'translateY(calc(100% + 60px))' } : undefined}
+        className={cx(stack, className)}
+        style={style}
       >
         <div className={card}>
           <div className={text}>
             <p className={titleStyle}>{title}</p>
             <p className={messageStyle}>{message}</p>
           </div>
-          <button type="button" className={`${choice} ${confirmStyle}`} onClick={() => leave(onConfirm)}>
+          <button type="button" className={`${choice} ${confirmStyle}`} onClick={() => close(onConfirm)}>
             {confirmLabel}
           </button>
         </div>
-        <button type="button" className={`${choice} ${cancelStyle}`} onClick={() => leave(onCancel)} autoFocus>
+        <button type="button" className={`${choice} ${cancelStyle}`} onClick={() => close(onCancel)} autoFocus>
           Cancel
         </button>
       </div>

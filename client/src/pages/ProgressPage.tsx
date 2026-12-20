@@ -1,37 +1,45 @@
+import { useMemo } from 'react'
 import { css } from 'styled-system/css'
 import { TopBar } from '../components/layout/TopBar'
+import { ScoreInfoButton } from '../components/progress/ScoreInfoButton'
+import { ScoreSection } from '../components/progress/ScoreSection'
 import { HabitHeatmap } from '../components/ui/HabitHeatmap'
 import { HabitRow } from '../components/ui/HabitRow'
-import { IconButton } from '../components/ui/IconButton'
-import { InfoIcon } from '../components/ui/icons'
 import { rise } from '../components/ui/motion'
 import { SectionHeader } from '../components/ui/SectionHeader'
 import { heatmap, summarize, summaryLine } from '../lib/habitStats'
 import { shownHabit } from '../lib/habits'
+import { countsTowardScore, lockInScore } from '../lib/score'
 import { useHabitHistory } from '../lib/useHabitHistory'
 import { targetAmount, useUserHabits } from '../lib/userHabits'
 
-const heading = css({ marginTop: '6px', marginInline: '24px', marginBottom: '4px' })
+const heading = css({ marginTop: '30px', marginInline: '24px', marginBottom: '4px' })
 const list = css({ marginInline: '24px' })
 const problem = css({ marginTop: '8px', marginInline: '24px', color: 'subtle', fontSize: '14px', lineHeight: 1.5 })
 
 const YEAR = 53 // weeks
 
-/** Your habits with their totals, streak and last 12 months, each opening its own page. The score comes in sprint 7. */
+/** Your Lock-in score, then your habits with their totals, streak and last 12 months, each opening its own page. */
 export function ProgressPage() {
-  const { tracked, settingsFor } = useUserHabits()
+  const habits = useUserHabits()
+  const { tracked, settingsFor } = habits
   const { entries, status } = useHabitHistory()
+  const scored = useMemo(
+    () =>
+      habits.tracked.filter(countsTowardScore).map((habit) => {
+        const settings = habits.settingsFor(habit)
+        return { habit, targetDays: settings.targetDays, targetAmount: targetAmount(settings) }
+      }),
+    [habits],
+  )
+  const result = useMemo(() => lockInScore(scored, entries), [scored, entries])
 
   return (
     <main>
-      <TopBar
-        title="Progress"
-        action={
-          <IconButton label="How your score works">
-            <InfoIcon />
-          </IconButton>
-        }
-      />
+      <TopBar title="Progress" action={<ScoreInfoButton score={result.score} />} />
+      {scored.length > 0 && status !== 'error' && (
+        <ScoreSection result={result} loading={status === 'loading'} />
+      )}
       {tracked.length > 0 && (
         <>
           <SectionHeader className={`${rise} ${heading}`}>Your habits</SectionHeader>

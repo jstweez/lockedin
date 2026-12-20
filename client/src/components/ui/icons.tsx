@@ -38,6 +38,15 @@ export function BellIcon(props: IconProps) {
   )
 }
 
+export function LockIcon() {
+  return (
+    <Icon size={24} strokeWidth={1.9}>
+      <rect x="5" y="11" width="14" height="9" rx="2.5" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </Icon>
+  )
+}
+
 export function InfoIcon({ size = 20 }: IconProps) {
   return (
     <Icon size={size} strokeWidth={1.9}>

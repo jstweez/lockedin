@@ -1,6 +1,7 @@
 import { css } from 'styled-system/css'
 
-const screen = css({ position: 'fixed', inset: 0, zIndex: 20, animation: 'fadeIn .25s ease-out', transition: 'opacity .25s' })
+// Fades in with a transition too, so closing a popup halfway in fades from there.
+const screen = css({ position: 'fixed', inset: 0, zIndex: 20, transition: 'opacity .25s ease-out', _starting: { opacity: 0 } })
 // The app's column: the whole screen on a phone, the middle of it on a computer.
 const column = css({ height: '100%', maxWidth: '430px', marginInline: 'auto' })
 
