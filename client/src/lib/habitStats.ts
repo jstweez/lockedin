@@ -1,8 +1,8 @@
-import { addDays, dayKey, startOfDay, startOfWeek } from './dates'
+import { addDays, dayKey, formatMinutes, formatShortDuration, startOfDay, startOfWeek } from './dates'
 import type { Entry } from './entries'
-import { type HabitId, hitsTarget } from './habits'
+import { formatSaved, type HabitId, hitsTarget, isTimed, roundAmount, roundShort, shownHabit, toShown } from './habits'
 
-// Numbers for a habit's detail page, worked out from its entries.
+// Numbers for Progress and a habit's own page, worked out from its entries.
 
 /** Each day's total, by dayKey. Body weight takes the day's last weigh-in instead of adding them up. */
 export function dayTotals(habit: HabitId, entries: Entry[]): Map<string, number> {
@@ -76,38 +76,46 @@ export type HeatLevel = 0 | 1 | 2 | 3
 
 export type HeatCell = { level: HeatLevel; isToday: boolean; isFuture: boolean }
 
+/** A month's name under the heatmap, and the column its first day is in. */
+export type HeatMonth = { name: string; column: number }
+
+export type Heatmap = { cells: HeatCell[]; weeks: number; months: HeatMonth[]; activeDays: number }
+
 /**
- * The last 26 weeks, one column per week, from the first day of the week down.
- * The last column is this week, with the days still to come left empty.
+ * The last weeks (26 is half a year, 53 a full one), one column per week, from the first day of
+ * the week down. The last column is this week, with the days still to come left empty.
  */
 export function heatmap(
   habit: HabitId,
   totals: Map<string, number>,
   target: number,
+  weeks: number,
   today = new Date(),
-): { cells: HeatCell[]; months: string[]; activeDays: number } {
-  const start = addDays(startOfWeek(today), -25 * 7)
+): Heatmap {
+  const start = addDays(startOfWeek(today), -(weeks - 1) * 7)
   const todayStart = startOfDay(today)
   const cells: HeatCell[] = []
-  const months: string[] = []
+  const months: HeatMonth[] = []
   let activeDays = 0
-  for (let i = 0; i < 26 * 7; i++) {
+  for (let i = 0; i < weeks * 7; i++) {
     const day = addDays(start, i)
     const total = totals.get(dayKey(day))
     if (total !== undefined) activeDays++
-    // The month a column's first day is in, once per month.
-    if (i % 7 === 0) {
-      const month = day.toLocaleDateString('en-US', { month: 'short' })
-      if (months.at(-1) !== month) months.push(month)
+    if (day.getDate() === 1) {
+      months.push({ name: day.toLocaleDateString('en-US', { month: 'short' }), column: Math.floor(i / 7) })
     }
     let level: HeatLevel = 0
     if (hitsTarget(habit, total, target)) level = 3
     else if (total !== undefined) level = total >= target / 2 ? 2 : 1
     cells.push({ level, isToday: day.getTime() === todayStart.getTime(), isFuture: day > todayStart })
   }
-  // The first column usually starts partway through a month, so its label would crowd the next one.
-  if (months.length > 6) months.shift()
-  return { cells, months, activeDays }
+  return {
+    cells,
+    weeks,
+    // Over a year there's only room for every other month. One that starts right at the end has no room either.
+    months: months.filter((month, i) => (weeks <= 26 || i % 2 === 0) && month.column < weeks * 0.93),
+    activeDays,
+  }
 }
 
 /** This year's total for each month, January first. Body weight gets each month's average instead. */
@@ -151,4 +159,21 @@ export function summarize(habit: HabitId, entries: Entry[]): HabitSummary {
     activeDays: totals.size,
     since: oldest?.loggedAt,
   }
+}
+
+/** A habit's totals in one line, such as "91h 15m · 18 min/day" or "1,284 pages · 9/day". */
+export function summaryLine(habit: HabitId, summary: HabitSummary): string {
+  if (summary.activeDays === 0) return 'Nothing logged yet'
+  const info = shownHabit(habit)
+  if (isTimed(info)) {
+    const average = Math.round(summary.dailyAverage)
+    return `${formatMinutes(Math.round(summary.total))} · ${average < 60 ? `${average} min` : formatShortDuration(average)}/day`
+  }
+  const write = (saved: number) => {
+    const amount = roundShort(toShown(habit, saved))
+    return `${amount.toLocaleString('en-US')} ${amount === 1 ? info.unit.one : info.unit.many}`
+  }
+  // Adding up weigh-ins means nothing, so body weight shows the latest one, to the decimal.
+  if (habit === 'weight') return `${formatSaved(habit, roundAmount(summary.total))} · ${write(summary.dailyAverage)} avg`
+  return `${write(summary.total)} · ${roundShort(toShown(habit, summary.dailyAverage))}/day`
 }

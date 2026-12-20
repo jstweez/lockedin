@@ -20,7 +20,7 @@ import { TextButton } from '../components/ui/TextLink'
 import { formatDuration, formatShortDate, formatShortDuration, weekdayLetters } from '../lib/dates'
 import type { Entry } from '../lib/entries'
 import { heatmap, monthTotals, summarize, thisWeek } from '../lib/habitStats'
-import { formatDailyTarget, formatSaved, HABITS, type HabitId, isTimed, roundAmount, shownHabit, toShown } from '../lib/habits'
+import { formatDailyTarget, formatSaved, HABITS, type HabitId, isTimed, roundAmount, roundShort, shownHabit, toShown } from '../lib/habits'
 import { useOpenLog } from '../lib/log'
 import { useHabitHistory } from '../lib/useHabitHistory'
 import { targetAmount, useUserHabits } from '../lib/userHabits'
@@ -64,7 +64,7 @@ function HabitDetail({ habit }: { habit: HabitId }) {
   const summary = summarize(habit, entries)
   const week = thisWeek(habit, summary.totals, target, weekdayLetters())
   const hit = week.filter((day) => day.state === 'hit').length
-  const months = heatmap(habit, summary.totals, target)
+  const months = heatmap(habit, summary.totals, target, 26)
   const [now] = useState(() => new Date())
   const byMonth = monthTotals(habit, summary.totals, now.getFullYear())
   const timed = isTimed(HABITS[habit])
@@ -128,12 +128,7 @@ function HabitDetail({ habit }: { habit: HabitId }) {
             {months.activeDays} active {months.activeDays === 1 ? 'day' : 'days'}
           </span>
         </div>
-        <HabitHeatmap
-          cells={months.cells}
-          monthLabels={months.months}
-          color={info.color}
-          label={`${info.name}, last 6 months`}
-        />
+        <HabitHeatmap map={months} color={info.color} label={`${info.name}, last 6 months`} />
       </section>
 
       <section className={`${rise} ${section}`} style={{ animationDelay: '.12s' }}>
@@ -186,11 +181,6 @@ function HabitDetail({ habit }: { habit: HabitId }) {
       {editing && <EditEntrySheet key={editing.id} entry={editing} onClose={closeEdit} />}
     </main>
   )
-}
-
-/** One decimal while it's small, then whole numbers: 2.5, then 161. */
-function roundShort(value: number): number {
-  return value >= 10 ? Math.round(value) : Math.round(value * 10) / 10
 }
 
 /** Total time in hours once it's over an hour, such as "2.5 hrs" or "161 hrs", otherwise like "45 min" or "412 games". */

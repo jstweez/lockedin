@@ -223,6 +223,11 @@ export function roundAmount(amount: number): number {
   return Math.round(amount * 10) / 10
 }
 
+/** One decimal while it's small, then whole numbers: 2.5, then 161. */
+export function roundShort(value: number): number {
+  return value >= 10 ? Math.round(value) : roundAmount(value)
+}
+
 /** Writes an amount with its unit, such as "45 min" or "1 game". */
 export function formatAmount(habit: Habit, amount: number): string {
   return `${amount} ${amount === 1 ? habit.unit.one : habit.unit.many}`
