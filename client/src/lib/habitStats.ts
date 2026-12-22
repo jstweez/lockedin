@@ -74,16 +74,21 @@ export function thisWeek(
 /** How strong a heatmap square is: 0 for nothing logged, then partway, most of the way, and the target hit. */
 export type HeatLevel = 0 | 1 | 2 | 3
 
-export type HeatCell = { level: HeatLevel; isToday: boolean; isFuture: boolean }
+/** isOutside is a day still to come, or one outside the days picked: drawn as an empty outline. */
+export type HeatCell = { level: HeatLevel; isToday: boolean; isOutside: boolean }
 
 /** A month's name under the heatmap, and the column its first day is in. */
 export type HeatMonth = { name: string; column: number }
 
 export type Heatmap = { cells: HeatCell[]; weeks: number; months: HeatMonth[]; activeDays: number }
 
+/** Which days to draw: the weeks up to `to`'s week, and with `from` only the days from then on. */
+export type HeatSpan = { from?: Date; to?: Date }
+
 /**
  * The last weeks (26 is half a year, 53 a full one), one column per week, from the first day of
- * the week down. The last column is this week, with the days still to come left empty.
+ * the week down. The last column is this week, or the week `span.to` is in, with the days still to
+ * come left empty.
  */
 export function heatmap(
   habit: HabitId,
@@ -91,15 +96,19 @@ export function heatmap(
   target: number,
   weeks: number,
   today = new Date(),
+  span: HeatSpan = {},
 ): Heatmap {
-  const start = addDays(startOfWeek(today), -(weeks - 1) * 7)
   const todayStart = startOfDay(today)
+  const last = span.to && span.to < todayStart ? startOfDay(span.to) : todayStart
+  const first = span.from ? startOfDay(span.from) : undefined
+  const start = addDays(startOfWeek(last), -(weeks - 1) * 7)
   const cells: HeatCell[] = []
   const months: HeatMonth[] = []
   let activeDays = 0
   for (let i = 0; i < weeks * 7; i++) {
     const day = addDays(start, i)
-    const total = totals.get(dayKey(day))
+    const isOutside = day > last || (first !== undefined && day < first)
+    const total = isOutside ? undefined : totals.get(dayKey(day))
     if (total !== undefined) activeDays++
     if (day.getDate() === 1) {
       months.push({ name: day.toLocaleDateString('en-US', { month: 'short' }), column: Math.floor(i / 7) })
@@ -107,13 +116,13 @@ export function heatmap(
     let level: HeatLevel = 0
     if (hitsTarget(habit, total, target)) level = 3
     else if (total !== undefined) level = total >= target / 2 ? 2 : 1
-    cells.push({ level, isToday: day.getTime() === todayStart.getTime(), isFuture: day > todayStart })
+    cells.push({ level, isToday: day.getTime() === todayStart.getTime(), isOutside })
   }
   return {
     cells,
     weeks,
     // Over a year there's only room for every other month. One that starts right at the end has no room either.
-    months: months.filter((month, i) => (weeks <= 26 || i % 2 === 0) && month.column < weeks * 0.93),
+    months: months.filter((month, i) => (weeks <= 26 || i % 2 === 0) && month.column < weeks - Math.max(1, weeks * 0.07)),
     activeDays,
   }
 }
@@ -162,8 +171,8 @@ export function summarize(habit: HabitId, entries: Entry[]): HabitSummary {
 }
 
 /** A habit's totals in one line, such as "91h 15m · 18 min/day" or "1,284 pages · 9/day". */
-export function summaryLine(habit: HabitId, summary: HabitSummary): string {
-  if (summary.activeDays === 0) return 'Nothing logged yet'
+export function summaryLine(habit: HabitId, summary: HabitSummary, empty = 'Nothing logged yet'): string {
+  if (summary.activeDays === 0) return empty
   const info = shownHabit(habit)
   if (isTimed(info)) {
     const average = Math.round(summary.dailyAverage)

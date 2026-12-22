@@ -12,6 +12,15 @@ const group = cva({
       pick: { gap: '8px', flexWrap: 'wrap' },
       // Three bigger chips to a row, such as a daily target. The picked one turns white.
       grid: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '8px' },
+      // One line that scrolls sideways, such as habits on Progress. Put it edge to edge: it keeps 24px inside each end.
+      // The picked one turns white.
+      scroll: {
+        gap: '8px',
+        overflowX: 'auto',
+        paddingInline: '24px',
+        scrollbarWidth: 'none',
+        '&::-webkit-scrollbar': { display: 'none' },
+      },
     },
   },
 })
@@ -36,6 +45,7 @@ const chip = cva({
       soft: { paddingInline: '14px' },
       pick: { paddingInline: '14px' },
       grid: { height: '42px', borderRadius: '21px', fontSize: '14px' },
+      scroll: { flexShrink: 0, paddingInline: '16px', fontSize: '14px', border: '1px solid transparent' },
     },
     selected: { true: {}, false: {} },
   },
@@ -48,6 +58,8 @@ const chip = cva({
     { look: 'pick', selected: false, css: { background: 'rgb(255 255 255 / .07)', color: 'text' } },
     { look: 'grid', selected: true, css: { background: 'white', color: '#15161a' } },
     { look: 'grid', selected: false, css: { background: 'rgb(255 255 255 / .07)', color: 'soft' } },
+    { look: 'scroll', selected: true, css: { background: 'white', color: '#15161a' } },
+    { look: 'scroll', selected: false, css: { background: 'rgb(255 255 255 / .06)', borderColor: 'rgb(255 255 255 / .1)', color: 'soft' } },
   ],
 })
 
@@ -56,7 +68,7 @@ type ChipGroupProps<T> = {
   /** The picked value, or none. */
   selected?: T
   onSelect: (value: T) => void
-  look?: 'fill' | 'soft' | 'pick' | 'grid'
+  look?: 'fill' | 'soft' | 'pick' | 'grid' | 'scroll'
   className?: string
 }
 

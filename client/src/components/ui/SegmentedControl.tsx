@@ -6,6 +6,8 @@ const track = cva({
     look: {
       // Full width glass, such as All, To-do and Reminders.
       glass: { layerStyle: 'glass', height: '50px', padding: '5px', gap: '2px', borderRadius: '25px' },
+      // Smaller glass, beside a round button, such as 1M, 3M, 1Y and All on Progress.
+      compact: { layerStyle: 'glass', flex: 1, height: '44px', padding: '4px', gap: '2px', borderRadius: '22px' },
       // Small, beside a label in a list, such as lb and kg on the Units screen.
       inline: { flexShrink: 0, padding: '3px', borderRadius: '20px', background: 'rgb(255 255 255 / .07)' },
     },
@@ -29,6 +31,7 @@ const option = cva({
   variants: {
     look: {
       glass: { flex: 1, height: '100%', borderRadius: '20px', fontSize: '15px' },
+      compact: { flex: 1, height: '100%', borderRadius: '18px', fontSize: '13px' },
       inline: { minWidth: '64px', height: '34px', paddingInline: '14px', borderRadius: '17px', fontSize: '14px' },
     },
     selected: {
@@ -36,19 +39,19 @@ const option = cva({
       false: { color: 'subtle', _hover: { color: 'text' } },
     },
   },
-  compoundVariants: [{ look: 'glass', selected: true, css: { boxShadow: '0 2px 8px rgb(0 0 0 / .35)' } }],
+  compoundVariants: [{ look: ['glass', 'compact'], selected: true, css: { boxShadow: '0 2px 8px rgb(0 0 0 / .35)' } }],
 })
 
 type SegmentedControlProps<T extends string> = {
   options: { value: T; label: string }[]
-  selected: T
+  selected: T | undefined
   onSelect: (value: T) => void
   /** Read out by screen readers, such as "Body weight unit". */
   label: string
-  look?: 'glass' | 'inline'
+  look?: 'glass' | 'compact' | 'inline'
 }
 
-/** Two to four options side by side, with the picked one in white. */
+/** Two to four options side by side, with the picked one in white. None is picked if `selected` isn't one of them. */
 export function SegmentedControl<T extends string>({ options, selected, onSelect, label, look = 'glass' }: SegmentedControlProps<T>) {
   return (
     <div role="radiogroup" aria-label={label} className={track({ look })}>
