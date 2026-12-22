@@ -51,7 +51,8 @@ const panel = css({
   overflowY: 'auto',
   paddingTop: 'max(16px, env(safe-area-inset-top))',
   paddingInline: '12px',
-  paddingBottom: 'calc(26px + env(safe-area-inset-bottom))',
+  // The same space under the footer as above it, or the home bar's, whichever is more.
+  paddingBottom: 'max(14px, env(safe-area-inset-bottom))',
   borderRightRadius: '28px',
   background: '#232428',
   boxShadow: 'inset -1px 0 0 rgb(255 255 255 / .06), 12px 0 40px rgb(0 0 0 / .45)',
