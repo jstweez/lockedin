@@ -5,7 +5,6 @@ import type { Entry } from '../../lib/entries'
 import { heatmap, summarize, summaryLine } from '../../lib/habitStats'
 import { type HabitId, shownHabit } from '../../lib/habits'
 import { targetAmount, type HabitSettings } from '../../lib/userHabits'
-import { ChipGroup } from '../ui/ChipGroup'
 import { HabitHeatmap } from '../ui/HabitHeatmap'
 import { HabitRow } from '../ui/HabitRow'
 import { IconButton } from '../ui/IconButton'
@@ -19,10 +18,11 @@ const top = css({ display: 'flex', flexDirection: 'column', gap: '14px', marginT
 const titleRow = css({ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '12px' })
 const rangeLabel = css({ color: 'subtle', fontSize: '13px', whiteSpace: 'nowrap' })
 const controls = css({ display: 'flex', gap: '8px' })
-// Scrolls from edge to edge of the app.
-const chips = css({ marginInline: '-24px' })
 const list = css({ marginTop: '4px', marginInline: '24px' })
 const problem = css({ marginTop: '8px', marginInline: '24px', color: 'subtle', fontSize: '14px', lineHeight: 1.5 })
+
+// Each row rises in a little after the one above it.
+const rowDelay = (i: number) => 0.15 + i * 0.05
 
 type HabitsSectionProps = {
   tracked: HabitId[]
@@ -32,16 +32,16 @@ type HabitsSectionProps = {
   status: 'loading' | 'ready' | 'error'
 }
 
-/** Your habits on Progress, for a span of days you pick, all of them or just one. */
+/** Your habits on Progress, for a span of days you pick. */
 export function HabitsSection({ tracked, settingsFor, entries, status }: HabitsSectionProps) {
   const [range, setRange] = useState<DateRange>({ kind: 'year' })
-  const [only, setOnly] = useState<HabitId | 'all'>('all')
   const [picking, setPicking] = useState(false)
+  // Until the range changes, each graph waits for its row to rise in. After that they wipe in straight away.
+  const [switched, setSwitched] = useState(false)
 
   // The newest is first, so the oldest is last.
   const firstLog = entries.at(-1)?.loggedAt
   const span = useMemo(() => resolveRange(range, firstLog), [range, firstLog])
-  const shown = only !== 'all' && tracked.includes(only) ? [only] : tracked
   const ready = status === 'ready'
 
   return (
@@ -57,26 +57,20 @@ export function HabitsSection({ tracked, settingsFor, entries, status }: HabitsS
             label="Show your habits for"
             options={QUICK_RANGES}
             selected={range.kind === 'custom' ? undefined : range.kind}
-            onSelect={(kind) => setRange({ kind })}
+            onSelect={(kind) => {
+              setRange({ kind })
+              setSwitched(true)
+            }}
           />
           <IconButton label="Custom date range" onClick={() => setPicking(true)}>
             <CalendarIcon />
           </IconButton>
         </div>
-        {tracked.length > 1 && (
-          <ChipGroup
-            look="scroll"
-            className={chips}
-            options={[{ value: 'all' as const, label: 'All' }, ...tracked.map((habit) => ({ value: habit, label: shownHabit(habit).name }))]}
-            selected={shown.length === 1 ? shown[0] : 'all'}
-            onSelect={setOnly}
-          />
-        )}
       </section>
 
       {status === 'error' && <p className={problem}>Couldn't load your history. Refresh to try again.</p>}
       <ul className={list}>
-        {shown.map((habit, i) => {
+        {tracked.map((habit, i) => {
           const info = shownHabit(habit)
           const all = entries.filter((entry) => entry.habit === habit)
           const summary = summarize(habit, all)
@@ -96,9 +90,10 @@ export function HabitsSection({ tracked, settingsFor, entries, status }: HabitsS
               detail={ready ? summaryLine(habit, inSpan, summary.activeDays ? 'Nothing logged in this range' : undefined) : '\u00a0'}
               streak={ready ? summary.streak : undefined}
               to={`/habits/${habit}`}
-              style={{ animationDelay: `${0.15 + i * 0.05}s` }}
+              style={{ animationDelay: `${rowDelay(i)}s` }}
             >
-              <HabitHeatmap map={map} color={info.color} label={`${info.name}, ${span.label.toLowerCase()}`} />
+              {/* A new graph for each range, so all of it fills in again rather than only the squares it gained. */}
+              <HabitHeatmap key={span.label} delay={switched ? 0 : rowDelay(i) + 0.15} map={map} color={info.color} label={`${info.name}, ${span.label.toLowerCase()}`} />
             </HabitRow>
           )
         })}
@@ -107,7 +102,10 @@ export function HabitsSection({ tracked, settingsFor, entries, status }: HabitsS
       {picking && (
         <DateRangeSheet
           current={span}
-          onApply={(from, to) => setRange({ kind: 'custom', from, to })}
+          onApply={(from, to) => {
+            setRange({ kind: 'custom', from, to })
+            setSwitched(true)
+          }}
           onClose={() => setPicking(false)}
         />
       )}

@@ -115,6 +115,11 @@ export default defineConfig({
           '60%, 100%': { transform: 'translateX(220%)' },
         },
         // The landing page. A square filling in on the habit grid.
+        // Shows something from left to right, such as a habit's graph.
+        wipe: {
+          from: { clipPath: 'inset(0 100% 0 0)' },
+          to: { clipPath: 'inset(0 0 0 0)' },
+        },
         fillIn: {
           from: { opacity: '0', transform: 'scale(.3)' },
           to: { opacity: '1', transform: 'none' },

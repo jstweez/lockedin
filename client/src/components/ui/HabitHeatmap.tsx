@@ -2,6 +2,9 @@ import type { CSSProperties } from 'react'
 import { css, cva } from 'styled-system/css'
 import type { Heatmap } from '../../lib/habitStats'
 
+// Wipes in from the first week to the last: one animation for the whole graph, rather than one per square.
+const wrap = css({ animation: 'wipe .6s token(easings.smooth) backwards' })
+
 const grid = cva({
   base: { display: 'grid' },
   variants: {
@@ -21,11 +24,10 @@ const grid = cva({
 })
 
 const cell = cva({
-  base: { aspectRatio: '1', animation: 'fillIn .4s token(easings.smooth) backwards' },
+  base: { aspectRatio: '1' },
   variants: {
     size: {
-      // A year is there from the start, and its days fade to their color once they've loaded.
-      dense: { borderRadius: '2px', animation: 'none', transition: 'background .4s ease-out' },
+      dense: { borderRadius: '2px' },
       small: { borderRadius: '3px' },
       medium: { borderRadius: '4px' },
       large: { borderRadius: '7px' },
@@ -55,15 +57,17 @@ type HabitHeatmapProps = {
   color: string
   /** Read out by screen readers, such as "Programming, last 6 months". */
   label: string
+  /** Seconds before it wipes in, such as to wait for its row to rise into place. */
+  delay?: number
 }
 
 /** Weeks of squares in the habit's color, stronger on days closer to the target. Smaller squares for more weeks. */
-export function HabitHeatmap({ map, color, label }: HabitHeatmapProps) {
+export function HabitHeatmap({ map, color, label, delay = 0 }: HabitHeatmapProps) {
   const size = sizeFor(map.weeks)
   const dense = size === 'dense'
   const calendar = map.weeks <= 6
   return (
-    <div>
+    <div className={wrap} style={{ animationDelay: `${delay}s` }}>
       <div
         className={grid({ size, flow: calendar ? 'calendar' : 'weeks' })}
         style={calendar ? undefined : { gridTemplateColumns: `repeat(${map.weeks}, minmax(0, 1fr))` }}
@@ -76,10 +80,6 @@ export function HabitHeatmap({ map, color, label }: HabitHeatmapProps) {
           else if (day.level === 0) style = { background: 'rgb(255 255 255 / .055)' }
           else style = { background: `color-mix(in srgb, ${color} ${STRENGTH[day.level] * 100}%, transparent)` }
           if (day.isToday) style.boxShadow = `inset 0 0 0 ${dense ? 1 : 1.5}px #ffffff`
-          // Fills in one week at a time, left to right.
-          const delay = `${Math.floor(i / 7) * (dense ? 0.008 : 0.015)}s`
-          if (dense) style.transitionDelay = delay
-          else style.animationDelay = delay
           return <span key={i} className={cell({ size })} style={style} />
         })}
       </div>
