@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { css, cx } from 'styled-system/css'
+import { css, cva, cx } from 'styled-system/css'
 import { ChevronRightIcon } from './icons'
 import { pressable } from './motion'
 
@@ -37,12 +37,14 @@ const badge = css({
 })
 const body = css({ flex: 1, minWidth: 0, alignSelf: 'stretch', display: 'flex', alignItems: 'center', gap: '8px' })
 const text = css({ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' })
-const labelStyle = css({ fontSize: '16px', lineHeight: 1.25, whiteSpace: 'nowrap' })
+// The color is set here rather than left to the row, since a button on iPhone doesn't pass its color on.
+const labelStyle = cva({
+  base: { fontSize: '16px', lineHeight: 1.25, whiteSpace: 'nowrap' },
+  variants: { tone: { normal: { color: 'text' }, danger: { color: '#ff6b6b' }, muted: { color: 'subtle' } } },
+})
 const subtitleStyle = css({ color: 'muted', fontSize: '12px', lineHeight: 1.3, whiteSpace: 'nowrap' })
 const valueStyle = css({ color: 'muted', fontSize: '15px', whiteSpace: 'nowrap' })
 const chevron = css({ display: 'flex', color: '#6c6f77' })
-
-const TONES = { normal: 'text', danger: '#ff6b6b', muted: '#a3a6ae' }
 
 type ListRowProps = {
   /** A small white icon on a colored square. Leave it out for a row with just words. */
@@ -56,7 +58,7 @@ type ListRowProps = {
   /** Something to change on the right, such as a stepper or lb / kg. The row itself isn't tappable then. */
   control?: ReactNode
   /** Red for Sign out. */
-  tone?: keyof typeof TONES
+  tone?: 'normal' | 'danger' | 'muted'
   /** Makes the row a button, with a chevron unless it's a red one. */
   onClick?: () => void
 }
@@ -72,7 +74,7 @@ export function ListRow({ icon, iconColor, label, subtitle, value, control, tone
       )}
       <span className={body}>
         <span className={text}>
-          <span className={labelStyle} style={{ color: TONES[tone] }}>
+          <span className={labelStyle({ tone })}>
             {label}
           </span>
           {subtitle && <span className={subtitleStyle}>{subtitle}</span>}
