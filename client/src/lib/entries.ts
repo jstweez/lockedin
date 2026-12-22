@@ -15,9 +15,11 @@ export type Entry = {
 }
 
 export type Entries = {
-  /** Everything logged since the start of `since`'s day, the last week. Older entries are loaded where they're needed. */
+  /** Everything logged since the start of `since`'s day, the last week. */
   entries: Entry[]
   since: Date
+  /** Everything ever logged, newest first, for streaks and history. */
+  history: Entry[]
   /** Whether the entries have come back from the server yet, or couldn't be loaded. */
   status: 'loading' | 'ready' | 'error'
   /** Tries loading the entries again, such as after an error. */
@@ -36,15 +38,12 @@ export function useEntries(): Entries {
   return entries
 }
 
-/**
- * Days in a row the habit was logged, counting today once something is logged today.
- * Worked out from the entries loaded, the last week, so it tops out at 7 until Progress loads more.
- */
+/** Days in a row the habit was logged, counting today once something is logged today. Pass it the whole history. */
 export function habitStreak(entries: Entry[], habit: HabitId): number {
   return currentStreak(dayTotals(habit, entries.filter((entry) => entry.habit === habit)))
 }
 
-/** Days in a row with anything logged, counting today once something is logged today. */
+/** Days in a row with anything logged, counting today once something is logged today. Pass it the whole history. */
 export function overallStreak(entries: Entry[]): number {
   return currentStreak(dayTotals('code', entries))
 }

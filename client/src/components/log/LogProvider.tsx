@@ -14,13 +14,13 @@ type Celebration = { entry: Entry; streakBefore: number; streakAfter: number; lo
 
 /** Holds the Log sheet, so any page or the sidebar can open it with useOpenLog. */
 export function LogProvider({ children }: { children: ReactNode }) {
-  const { entries, addEntry } = useEntries()
+  const { entries, history, addEntry } = useEntries()
   const [logSheet, setLogSheet] = useState<LogSheetState | null>(null)
   const [celebration, setCelebration] = useState<Celebration | null>(null)
 
   function logged(entry: Entry) {
-    const streakBefore = habitStreak(entries, entry.habit)
-    const streakAfter = habitStreak([...entries, entry], entry.habit)
+    const streakBefore = habitStreak(history, entry.habit)
+    const streakAfter = habitStreak([...history, entry], entry.habit)
     const loggedBefore = new Set(
       entries.filter((other) => other.habit === entry.habit).map((other) => dayKey(other.loggedAt)),
     )

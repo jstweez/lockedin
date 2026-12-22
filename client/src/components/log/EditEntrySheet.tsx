@@ -47,7 +47,7 @@ type EditEntrySheetProps = {
 
 /** Change an entry's amount, time or note, or delete it. */
 export function EditEntrySheet({ entry, onClose }: EditEntrySheetProps) {
-  const { entries, updateEntry, deleteEntry } = useEntries()
+  const { history, updateEntry, deleteEntry } = useEntries()
   const sheetRef = useRef<SheetControls>(null)
   // In the unit you see, such as kg.
   const [amount, setAmount] = useState(() => toShown(entry.habit, entry.amount))
@@ -136,7 +136,7 @@ export function EditEntrySheet({ entry, onClose }: EditEntrySheetProps) {
       {confirmingDelete && (
         <ConfirmSheet
           title="Delete this entry?"
-          message={`+${formatSaved(entry.habit, entry.amount)} of ${habit.name}, ${formatWhenInSentence(entry.loggedAt)}.${streakLoss(entries, entry)}`}
+          message={`+${formatSaved(entry.habit, entry.amount)} of ${habit.name}, ${formatWhenInSentence(entry.loggedAt)}.${streakLoss(history, entry)}`}
           confirmLabel="Delete entry"
           onConfirm={remove}
           onCancel={() => setConfirmingDelete(false)}

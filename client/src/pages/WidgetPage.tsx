@@ -31,14 +31,14 @@ export function WidgetPage() {
 
 function WidgetSettings({ habit }: { habit: HabitId }) {
   const goBack = useGoBack()
-  const { entries } = useEntries()
+  const { history } = useEntries()
   const { settingsFor, save } = useUserHabits()
   const [editingTarget, setEditingTarget] = useState(false)
   const [confirmingRemove, setConfirmingRemove] = useState(false)
 
   const info = shownHabit(habit)
   const settings = settingsFor(habit)
-  const streak = habitStreak(entries, habit)
+  const streak = habitStreak(history, habit)
 
   return (
     <main>

@@ -83,7 +83,7 @@ type LogSheetProps = {
 
 /** Log an activity: pick a habit, how much, when, and an optional note. */
 export function LogSheet({ habit: startHabit, onLogged, onClose }: LogSheetProps) {
-  const { entries } = useEntries()
+  const { entries, history } = useEntries()
   const { tracked } = useUserHabits()
   // Your habits, the ones logged most recently first. Fixed while the sheet is open, so they don't jump around.
   const [habits] = useState(() => recentFirst(tracked, entries, startHabit))
@@ -102,7 +102,7 @@ export function LogSheet({ habit: startHabit, onLogged, onClose }: LogSheetProps
   const settings = amountSettings(habit)
   const amount = timed ? minutes : count
 
-  const streak = habitStreak(entries, habitId)
+  const streak = habitStreak(history, habitId)
   const lastTime = lastLogged(entries, habitId)
   let status = lastTime ? 'Not today yet' : 'Not started'
   if (streak > 0) status = `${streak}-day streak`

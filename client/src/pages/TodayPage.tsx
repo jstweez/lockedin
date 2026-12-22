@@ -28,7 +28,7 @@ const list = css({ marginInline: '24px', paddingBottom: '72px' })
 
 export function TodayPage() {
   const [today] = useState(() => formatDay(new Date()))
-  const { entries: allEntries, status: entriesStatus, reload: reloadEntries } = useEntries()
+  const { entries: allEntries, history, status: entriesStatus, reload: reloadEntries } = useEntries()
   const { tracked, status: habitsStatus, reload: reloadHabits } = useUserHabits()
   const status = bothLoaded(entriesStatus, habitsStatus)
   const openLog = useOpenLog()
@@ -39,7 +39,7 @@ export function TodayPage() {
     .filter((entry) => isToday(entry.loggedAt))
     .sort((a, b) => b.loggedAt.getTime() - a.loggedAt.getTime())
   const isEmpty = entries.length === 0
-  const streak = isEmpty ? 0 : overallStreak(allEntries)
+  const streak = isEmpty ? 0 : overallStreak(history)
 
   const focusMinutes = entries
     .filter((entry) => HABITS[entry.habit].focus && HABITS[entry.habit].unit.many === 'min')

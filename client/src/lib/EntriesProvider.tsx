@@ -16,6 +16,8 @@ function loadFrom(): Date {
  */
 export function EntriesProvider({ children }: { children: ReactNode }) {
   const [entries, setEntries] = useState<Entry[]>([])
+  // Everything from before the last week. Logging only ever changes the last week.
+  const [earlier, setEarlier] = useState<Entry[]>([])
   const [status, setStatus] = useState<Entries['status']>('loading')
   const [since] = useState(loadFrom)
   // Saves run one after another, so an edit never reaches the server before the entry itself.
@@ -23,9 +25,11 @@ export function EntriesProvider({ children }: { children: ReactNode }) {
 
   const load = useCallback(
     () =>
-      fetchEntries({ from: since }).then(
-        (list) => {
-          setEntries(list)
+      // Both at once, and ready together, so a streak never shows 7 days before the rest of it arrives.
+      Promise.all([fetchEntries({ from: since }), fetchEntries({ to: since })]).then(
+        ([recent, older]) => {
+          setEntries(recent)
+          setEarlier(older)
           setStatus('ready')
         },
         (error: unknown) => {
@@ -56,10 +60,16 @@ export function EntriesProvider({ children }: { children: ReactNode }) {
     void load()
   }, [load])
 
+  const history = useMemo(
+    () => [...entries, ...earlier].sort((a, b) => b.loggedAt.getTime() - a.loggedAt.getTime()),
+    [entries, earlier],
+  )
+
   const value = useMemo<Entries>(
     () => ({
       entries,
       since,
+      history,
       status,
       reload,
       addEntry: (entry) => {
@@ -75,7 +85,7 @@ export function EntriesProvider({ children }: { children: ReactNode }) {
         save(() => removeEntry(id))
       },
     }),
-    [entries, since, status, reload, save],
+    [entries, since, history, status, reload, save],
   )
 
   return <EntriesContext value={value}>{children}</EntriesContext>
