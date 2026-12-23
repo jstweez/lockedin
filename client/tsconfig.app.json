@@ -24,5 +24,6 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "styled-system"]
+  "include": ["src", "styled-system"],
+  "exclude": ["src/**/*.test.ts", "src/lib/testEntries.ts"]
 }

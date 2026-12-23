@@ -7,6 +7,7 @@
     "build": "bun run --filter client build",
     "typecheck": "bun run --filter '*' typecheck",
     "lint": "bun run --filter client lint",
+    "test": "bun run --filter client test",
     "db:generate": "bun run --filter server db:generate",
     "db:migrate": "bun run --filter server db:migrate"
   }
